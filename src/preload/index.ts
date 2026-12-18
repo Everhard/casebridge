@@ -1,8 +1,11 @@
-import { contextBridge } from 'electron'
-import { electronAPI } from '@electron-toolkit/preload'
+import { contextBridge, ipcRenderer } from 'electron'
+import type { Api } from '../shared/api'
 
-// Custom APIs exposed to the renderer.
-const api = {}
+const api: Api = {
+  settings: {
+    getLanguage: () => ipcRenderer.invoke('settings:get-language'),
+    setLanguage: (language) => ipcRenderer.invoke('settings:set-language', language)
+  }
+}
 
-contextBridge.exposeInMainWorld('electron', electronAPI)
 contextBridge.exposeInMainWorld('api', api)

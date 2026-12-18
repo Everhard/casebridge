@@ -1,0 +1,198 @@
+import type { Translation } from './en'
+
+const uk: Translation = {
+  app: {
+    title: 'CaseBridge — Реєстр справ',
+    tagline: 'Реєстр незаконно затриманих'
+  },
+  nav: {
+    work: 'Робота',
+    overview: 'Огляд',
+    registry: 'Реєстр осіб',
+    newCase: 'Нова справа',
+    contacts: 'Контактні особи',
+    documents: 'Документи',
+    extracts: 'Витяги з КШ',
+    consents: 'Згоди на обробку ПД',
+    appeals: 'Звернення до організацій',
+    courts: 'Суди та вироки',
+    analytics: 'Аналітика',
+    reports: 'Звіти',
+    settings: 'Налаштування'
+  },
+  page: {
+    title: 'Реєстр осіб',
+    subtitle: 'Незаконно затримані та зниклі безвісти',
+    export: 'Експорт',
+    exportTodo: 'Експорт ще не реалізовано',
+    newCase: 'Нова справа'
+  },
+  stats: {
+    total: 'Усього справ',
+    held: 'Утримуються',
+    missing: 'Зниклі безвісти',
+    free: 'Звільнені'
+  },
+  status: {
+    held: 'Підтверджено полон',
+    missing: 'Зник безвісти',
+    check: 'На перевірці',
+    free: 'Звільнено'
+  },
+  statusLong: {
+    missing: 'Зник безвісти за особливих обставин'
+  },
+  filters: {
+    search: 'Пошук за ПІБ (укр / рос / лат), кодом, населеним пунктом, місцем утримання…',
+    all: 'Усі',
+    held: 'Утримується',
+    missing: 'Зник безвісти',
+    check: 'На перевірці',
+    free: 'Звільнено',
+    sexAll: 'Стать: усі',
+    table: 'Таблиця',
+    cards: 'Картки',
+    empty: 'Нічого не знайдено. Спробуйте змінити запит або фільтри.',
+    noCases: 'Справ ще немає. Додайте першу через «Нова справа».',
+    shown: 'Показано {{shown}} з {{total}}'
+  },
+  columns: {
+    person: 'Особа',
+    detention: 'Затримання',
+    place: 'Населений пункт',
+    location: 'Ймовірне місце утримання',
+    status: 'Статус у КШ',
+    updated: 'Актуалізація'
+  },
+  sex: {
+    male: 'Чоловіча',
+    female: 'Жіноча',
+    maleShort: 'Ч',
+    femaleShort: 'Ж'
+  },
+  crim: {
+    yes: 'Так',
+    no: 'Ні',
+    unknown: 'Невідомо'
+  },
+  relation: {
+    mother: 'Мати',
+    father: 'Батько',
+    wife: 'Дружина',
+    husband: 'Чоловік',
+    son: 'Син',
+    daughter: 'Донька',
+    sibling: 'Брат / сестра',
+    other: 'Інше'
+  },
+  common: {
+    age: '{{age}} р.',
+    releasedOn: 'Звільнено {{date}}',
+    close: 'Закрити'
+  },
+  card: {
+    ageSex: 'Вік / стать',
+    detention: 'Затримання',
+    place: 'Нас. пункт',
+    contact: 'Контакт'
+  },
+  fields: {
+    code: 'Код',
+    nameUa: 'ПІБ (українською)',
+    nameRu: 'ПІБ (російською)',
+    nameLat: 'ПІ (латинською транслітерацією)',
+    dob: 'Дата народження',
+    age: 'Вік',
+    sex: 'Стать',
+    citizenship: 'Громадянство',
+    citizenship2: 'Друге громадянство (за наявності)',
+    profession: 'Професія',
+    professionBefore: 'Професія до полону',
+    health: "Стан здоров'я",
+    photo: 'Фото',
+    detentionDate: 'Дата затримання / зникнення',
+    place: 'Населений пункт',
+    circumstances: 'Обставини затримання / зникнення',
+    location: 'Ймовірне місце утримання',
+    asOf: 'Станом на',
+    source: 'Джерело інформації',
+    status: 'Статус у КШ',
+    crim: 'Кримінальне провадження в Україні',
+    court: 'Суди або вироки в РФ',
+    org: 'Звернення до міжнародних / правозахисних організацій та відповіді',
+    contactName: 'ПІБ',
+    contactFullName: 'ПІБ контактної особи',
+    relation: 'Спорідненість',
+    phone: 'Номер телефону',
+    releaseDate: 'Дата звільнення',
+    releaseCircumstances: 'Обставини звільнення',
+    updated: 'Дата актуалізації даних',
+    docKSh: 'Документ про полон (витяг з КШ)',
+    docPD: 'Згода на обробку персональних даних',
+    notes: 'Примітки'
+  },
+  drawer: {
+    tabs: {
+      card: 'Картка справи',
+      docs: 'Документи',
+      history: 'Примітки та історія'
+    },
+    sections: {
+      person: 'Особа',
+      detention: 'Затримання',
+      custody: 'Утримання та статус',
+      contact: 'Контактна особа',
+      release: 'Звільнення'
+    },
+    docs: {
+      kshSource: 'Координаційний штаб',
+      pdSource: 'Підписана контактною особою',
+      uploaded: 'Завантажено',
+      missing: 'Відсутній'
+    },
+    history: {
+      updated: 'Дані актуалізовано',
+      updatedText: 'Оновлено інформацію про місце утримання',
+      created: 'Справу створено',
+      createdTextWithRelation: 'Звернення від контактної особи ({{relation}})'
+    }
+  },
+  form: {
+    title: 'Нова справа',
+    subtitle: "Заповніть відомості про особу. Обов'язкові поля позначено *",
+    steps: {
+      person: 'Особа',
+      detention: 'Затримання',
+      custody: 'Утримання та статус',
+      contact: 'Контактна особа',
+      release: 'Звільнення',
+      documents: 'Документи'
+    },
+    placeholders: {
+      code: 'CB-2026-0000',
+      nameUa: "Прізвище Ім'я По батькові",
+      age: 'Розраховується автоматично',
+      citizenship: 'Україна',
+      org: 'МКЧХ — дата, відповідь…',
+      phone: '+380'
+    },
+    upload: {
+      photoHint: 'Перетягніть фото сюди або',
+      photoAction: 'оберіть файл · JPG, PNG до 10 МБ',
+      docHint: 'PDF / скан',
+      consentHint: 'Підписаний документ',
+      action: 'завантажити'
+    },
+    cancel: 'Скасувати',
+    next: 'Далі →',
+    save: 'Зберегти справу',
+    defaultCitizenship: 'Україна',
+    errors: {
+      required: 'Заповніть поле «{{field}}»',
+      duplicate: 'Справа з кодом {{code}} вже існує'
+    },
+    saved: '✓ Справу збережено'
+  }
+}
+
+export default uk

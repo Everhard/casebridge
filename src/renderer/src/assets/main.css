@@ -1,34 +1,44 @@
-:root {
-  color-scheme: light dark;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Manrope Variable', Manrope, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-canvas: #f4f5f8;
+  --color-ink: #0f1a2e;
+  --color-ink-2: #4a5568;
+  --color-ink-3: #8a94a6;
+  --color-line: #e6e9ef;
+
+  --color-side: #0b1426;
+  --color-side-2: #13203a;
+  --color-side-ink: #aab6cc;
+  --color-side-mute: #6f7d98;
+
+  --color-accent: #2f6bff;
+  --color-accent-hover: #2259e6;
+  --color-accent-soft: #e8efff;
+  --color-gold: #f5b82e;
+  --color-gold-ink: #b7800a;
+  --color-gold-soft: #fff5dc;
+  --color-danger: #e5484d;
+  --color-danger-soft: #fdecec;
+  --color-success: #1f9d6b;
+  --color-success-soft: #e3f6ee;
+  --color-iris: #7c5cff;
+  --color-iris-soft: #efebff;
+  --color-mist: #eef0f4;
+
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(15 26 46 / 0.04), 0 8px 24px rgb(15 26 46 / 0.06);
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-sm text-ink antialiased;
+  }
 
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-}
-
-.app {
-  display: grid;
-  place-items: center;
-  height: 100%;
-}
-
-.app h1 {
-  margin: 0;
-  font-size: 2.5rem;
-  font-weight: 600;
+  #root {
+    @apply flex min-h-screen;
+  }
 }

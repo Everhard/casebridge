@@ -1,0 +1,201 @@
+const en = {
+  app: {
+    title: 'CaseBridge — Case registry',
+    tagline: 'Registry of unlawfully detained persons'
+  },
+  nav: {
+    work: 'Work',
+    overview: 'Overview',
+    registry: 'Registry',
+    newCase: 'New case',
+    contacts: 'Contact persons',
+    documents: 'Documents',
+    extracts: 'Coordination HQ extracts',
+    consents: 'Data processing consents',
+    appeals: 'Appeals to organisations',
+    courts: 'Courts and sentences',
+    analytics: 'Analytics',
+    reports: 'Reports',
+    settings: 'Settings'
+  },
+  page: {
+    title: 'Registry',
+    subtitle: 'Unlawfully detained and missing persons',
+    export: 'Export',
+    exportTodo: 'Export is not implemented yet',
+    newCase: 'New case'
+  },
+  stats: {
+    total: 'Total cases',
+    held: 'Held in captivity',
+    missing: 'Missing',
+    free: 'Released'
+  },
+  status: {
+    held: 'Captivity confirmed',
+    missing: 'Missing',
+    check: 'Under review',
+    free: 'Released'
+  },
+  statusLong: {
+    missing: 'Missing under special circumstances'
+  },
+  filters: {
+    search: 'Search by name (UA / RU / Latin), code, settlement, place of detention…',
+    all: 'All',
+    held: 'Held',
+    missing: 'Missing',
+    check: 'Under review',
+    free: 'Released',
+    sexAll: 'Sex: all',
+    table: 'Table',
+    cards: 'Cards',
+    empty: 'Nothing found. Try changing the search or filters.',
+    noCases: 'No cases yet. Add the first one with “New case”.',
+    shown: 'Showing {{shown}} of {{total}}'
+  },
+  columns: {
+    person: 'Person',
+    detention: 'Detention',
+    place: 'Settlement',
+    location: 'Probable place of detention',
+    status: 'Coordination HQ status',
+    updated: 'Updated'
+  },
+  sex: {
+    male: 'Male',
+    female: 'Female',
+    maleShort: 'M',
+    femaleShort: 'F'
+  },
+  crim: {
+    yes: 'Yes',
+    no: 'No',
+    unknown: 'Unknown'
+  },
+  relation: {
+    mother: 'Mother',
+    father: 'Father',
+    wife: 'Wife',
+    husband: 'Husband',
+    son: 'Son',
+    daughter: 'Daughter',
+    sibling: 'Brother / sister',
+    other: 'Other'
+  },
+  common: {
+    age: '{{age}} y.o.',
+    releasedOn: 'Released {{date}}',
+    close: 'Close'
+  },
+  card: {
+    ageSex: 'Age / sex',
+    detention: 'Detention',
+    place: 'Settlement',
+    contact: 'Contact'
+  },
+  fields: {
+    code: 'Code',
+    nameUa: 'Full name (Ukrainian)',
+    nameRu: 'Full name (Russian)',
+    nameLat: 'Name (Latin transliteration)',
+    dob: 'Date of birth',
+    age: 'Age',
+    sex: 'Sex',
+    citizenship: 'Citizenship',
+    citizenship2: 'Second citizenship (if any)',
+    profession: 'Profession',
+    professionBefore: 'Profession before captivity',
+    health: 'Health condition',
+    photo: 'Photo',
+    detentionDate: 'Date of detention / disappearance',
+    place: 'Settlement',
+    circumstances: 'Circumstances of detention / disappearance',
+    location: 'Probable place of detention',
+    asOf: 'As of',
+    source: 'Source of information',
+    status: 'Coordination HQ status',
+    crim: 'Criminal proceedings in Ukraine',
+    court: 'Courts or sentences in Russia',
+    org: 'Appeals to international / human rights organisations and responses',
+    contactName: 'Full name',
+    contactFullName: 'Contact person full name',
+    relation: 'Relationship',
+    phone: 'Phone number',
+    releaseDate: 'Release date',
+    releaseCircumstances: 'Circumstances of release',
+    updated: 'Data updated on',
+    docKSh: 'Captivity document (Coordination HQ extract)',
+    docPD: 'Consent to personal data processing',
+    notes: 'Notes'
+  },
+  drawer: {
+    tabs: {
+      card: 'Case card',
+      docs: 'Documents',
+      history: 'Notes and history'
+    },
+    sections: {
+      person: 'Person',
+      detention: 'Detention',
+      custody: 'Detention and status',
+      contact: 'Contact person',
+      release: 'Release'
+    },
+    docs: {
+      kshSource: 'Coordination Headquarters',
+      pdSource: 'Signed by the contact person',
+      uploaded: 'Uploaded',
+      missing: 'Missing'
+    },
+    history: {
+      updated: 'Data updated',
+      updatedText: 'Information about the place of detention was updated',
+      created: 'Case created',
+      createdTextWithRelation: 'Request from the contact person ({{relation}})'
+    }
+  },
+  form: {
+    title: 'New case',
+    subtitle: 'Fill in the details about the person. Required fields are marked with *',
+    steps: {
+      person: 'Person',
+      detention: 'Detention',
+      custody: 'Detention and status',
+      contact: 'Contact person',
+      release: 'Release',
+      documents: 'Documents'
+    },
+    placeholders: {
+      code: 'CB-2026-0000',
+      nameUa: 'Surname Name Patronymic',
+      age: 'Calculated automatically',
+      citizenship: 'Ukraine',
+      org: 'ICRC — date, response…',
+      phone: '+380'
+    },
+    upload: {
+      photoHint: 'Drag a photo here or',
+      photoAction: 'choose a file · JPG, PNG up to 10 MB',
+      docHint: 'PDF / scan',
+      consentHint: 'Signed document',
+      action: 'upload'
+    },
+    cancel: 'Cancel',
+    next: 'Next →',
+    save: 'Save case',
+    defaultCitizenship: 'Ukraine',
+    errors: {
+      required: 'Fill in the “{{field}}” field',
+      duplicate: 'A case with code {{code}} already exists'
+    },
+    saved: '✓ Case saved'
+  }
+}
+
+export default en
+
+type DeepStrings<T> = { [K in keyof T]: T[K] extends string ? string : DeepStrings<T[K]> }
+
+/** Shape every locale must match. */
+export type Translation = DeepStrings<typeof en>

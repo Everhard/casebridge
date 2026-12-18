@@ -1,12 +1,19 @@
-import { app, shell, BrowserWindow } from 'electron'
+import { app, shell, BrowserWindow, dialog } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { closeDatabase, openDatabase } from './db'
+import { getLanguage, registerIpcHandlers } from './ipc'
+import { resolveDbPath } from './paths'
+
+const CHROMIUM_LOCALE = { en: 'en-GB', uk: 'uk' } as const
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
-    width: 1024,
-    height: 720,
+    width: 1440,
+    height: 900,
+    minWidth: 960,
+    minHeight: 640,
     title: 'CaseBridge',
     show: false,
     autoHideMenuBar: true,
@@ -36,7 +43,28 @@ function createWindow(): void {
   }
 }
 
+// The database is opened before `ready` so the saved language can set Chromium's
+// locale (date inputs, spellchecker), which only works before the app is ready.
+const dbPath = resolveDbPath()
+let dbError: unknown = null
+try {
+  openDatabase(dbPath)
+  const language = getLanguage()
+  if (language) app.commandLine.appendSwitch('lang', CHROMIUM_LOCALE[language])
+} catch (error) {
+  dbError = error
+}
+
 app.whenReady().then(() => {
+  if (dbError) {
+    dialog.showErrorBox(
+      'CaseBridge',
+      `Cannot open the database / Не вдалося відкрити базу даних:\n${dbPath}\n\n${String(dbError)}`
+    )
+    app.quit()
+    return
+  }
+
   electronApp.setAppUserModelId('com.casebridge.app')
 
   // F12 toggles DevTools in development; Ctrl/Cmd+R is ignored in production.
@@ -44,6 +72,7 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
+  registerIpcHandlers()
   createWindow()
 
   app.on('activate', () => {
@@ -55,4 +84,8 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
   }
+})
+
+app.on('will-quit', () => {
+  closeDatabase()
 })
