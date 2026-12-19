@@ -189,7 +189,8 @@ const uk: Translation = {
     defaultCitizenship: 'Україна',
     errors: {
       required: 'Заповніть поле «{{field}}»',
-      duplicate: 'Справа з кодом {{code}} вже існує'
+      duplicate: 'Справа з кодом {{code}} вже існує',
+      saveFailed: 'Не вдалося зберегти справу. Перевірте введені дані.'
     },
     saved: '✓ Справу збережено'
   }

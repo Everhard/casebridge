@@ -95,7 +95,7 @@ interface NewCaseModalProps {
   open: boolean
   existingCodes: string[]
   onCancel: () => void
-  onSave: (person: PersonCase) => void
+  onSave: (person: PersonCase) => Promise<boolean>
   onError: (message: string) => void
 }
 
@@ -128,7 +128,7 @@ export function NewCaseModal({
       return
     }
 
-    onSave({
+    void onSave({
       code: str('code'),
       ua: str('ua'),
       ru: str('ru'),
@@ -148,6 +148,7 @@ export function NewCaseModal({
       status: str('status') as CaseStatus,
       crim: str('crim') as CriminalCase,
       cit: str('cit') || t('form.defaultCitizenship'),
+      cit2: str('cit2'),
       health: str('health'),
       contact: str('contact'),
       rel: str('rel') as Relation,

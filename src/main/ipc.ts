@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron'
 import { isLanguage, type Language } from '../shared/language'
-import { getSetting, setSetting } from './db'
+import { getDatabase, getSetting, setSetting } from './db'
+import { createCase, listCases } from './db/cases'
 
 const LANGUAGE_KEY = 'language'
 
@@ -16,4 +17,8 @@ export function registerIpcHandlers(): void {
     if (!isLanguage(value)) throw new Error(`Unsupported language: ${String(value)}`)
     setSetting(LANGUAGE_KEY, value)
   })
+
+  ipcMain.handle('cases:list', () => listCases(getDatabase()))
+
+  ipcMain.handle('cases:create', (_event, input: unknown) => createCase(getDatabase(), input))
 }

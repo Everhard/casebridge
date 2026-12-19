@@ -30,6 +30,16 @@ function App(): React.JSX.Element {
   const close = useCallback(() => setOverlay('none'), [])
 
   useEffect(() => {
+    let cancelled = false
+    window.api.cases.list().then((list) => {
+      if (!cancelled) setCases(list)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') close()
     }
@@ -44,11 +54,22 @@ function App(): React.JSX.Element {
 
   const openForm = (): void => setOverlay('form')
 
-  const saveCase = (person: PersonCase): void => {
-    setCases((prev) => [person, ...prev])
+  /** Saves to the database; resolves to true when the form can be closed. */
+  const saveCase = async (person: PersonCase): Promise<boolean> => {
+    const result = await window.api.cases.create(person)
+    if (!result.ok) {
+      showToast(
+        result.error === 'duplicate'
+          ? t('form.errors.duplicate', { code: person.code })
+          : t('form.errors.saveFailed')
+      )
+      return false
+    }
+    setCases((prev) => [result.case, ...prev])
     setFormKey((k) => k + 1)
     setOverlay('none')
     showToast(t('form.saved'))
+    return true
   }
 
   const person = cases.find((p) => p.code === openCode) ?? null

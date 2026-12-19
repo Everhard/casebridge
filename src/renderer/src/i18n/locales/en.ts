@@ -187,7 +187,8 @@ const en = {
     defaultCitizenship: 'Ukraine',
     errors: {
       required: 'Fill in the “{{field}}” field',
-      duplicate: 'A case with code {{code}} already exists'
+      duplicate: 'A case with code {{code}} already exists',
+      saveFailed: 'Could not save the case. Check the entered data.'
     },
     saved: '✓ Case saved'
   }

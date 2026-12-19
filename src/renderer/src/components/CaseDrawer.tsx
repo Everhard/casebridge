@@ -105,6 +105,7 @@ function CardTab({ p }: { p: PersonCase }): React.JSX.Element {
           <Field label={t('fields.age')} value={age === null ? '—' : t('common.age', { age })} />
           <Field label={t('fields.sex')} value={t(`sex.${p.sex}`)} />
           <Field label={t('fields.citizenship')} value={p.cit} />
+          {p.cit2 && <Field label={t('fields.citizenship2')} value={p.cit2} />}
           <Field label={t('fields.profession')} value={p.prof} />
           <Field label={t('fields.professionBefore')} value={p.profBefore} />
           <Field label={t('fields.health')} value={p.health} full />

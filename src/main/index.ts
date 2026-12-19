@@ -2,7 +2,7 @@ import { app, shell, BrowserWindow, dialog } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
-import { closeDatabase, openDatabase } from './db'
+import { closeDatabase, DatabaseTooNewError, MigrationError, openDatabase } from './db'
 import { getLanguage, registerIpcHandlers } from './ipc'
 import { resolveDbPath } from './paths'
 
@@ -55,12 +55,35 @@ try {
   dbError = error
 }
 
+/** Bilingual, because the language setting lives in the database we failed to open. */
+function databaseErrorMessage(error: unknown): string {
+  if (error instanceof DatabaseTooNewError) {
+    return [
+      'This database was created by a newer version of CaseBridge. Please update the app.',
+      'Цю базу даних створено новішою версією CaseBridge. Оновіть застосунок.',
+      '',
+      dbPath
+    ].join('\n')
+  }
+  if (error instanceof MigrationError) {
+    const backup = error.backupPath ? `\n\nBackup / Резервна копія:\n${error.backupPath}` : ''
+    return (
+      [
+        'Failed to update the database. Your data has not been changed.',
+        'Не вдалося оновити базу даних. Ваші дані не змінено.',
+        '',
+        dbPath,
+        '',
+        error.message
+      ].join('\n') + backup
+    )
+  }
+  return `Cannot open the database / Не вдалося відкрити базу даних:\n${dbPath}\n\n${String(error)}`
+}
+
 app.whenReady().then(() => {
   if (dbError) {
-    dialog.showErrorBox(
-      'CaseBridge',
-      `Cannot open the database / Не вдалося відкрити базу даних:\n${dbPath}\n\n${String(dbError)}`
-    )
+    dialog.showErrorBox('CaseBridge', databaseErrorMessage(dbError))
     app.quit()
     return
   }
