@@ -40,8 +40,15 @@ npm run test:watch  # watch mode
 
 ## Database and migrations
 
-Data is stored in the SQLite file `casebridge.db` next to the application executable
-(in development mode: `data/casebridge.db`). The schema is updated automatically when
+Data is stored in the SQLite file `casebridge.db` in the per-user application data
+directory:
+
+- Linux: `~/.config/CaseBridge/`
+- Windows: `%APPDATA%\CaseBridge\`
+- macOS: `~/Library/Application Support/CaseBridge/`
+
+In development mode (`npm run dev`) the project's `data/casebridge.db` is used instead.
+Backups are written next to the database. The schema is updated automatically when
 a new version starts:
 
 1. The application compares the schema version in the file (`PRAGMA user_version`) with

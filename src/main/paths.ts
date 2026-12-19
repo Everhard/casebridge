@@ -1,26 +1,18 @@
 import { app } from 'electron'
-import { dirname, join, resolve } from 'path'
+import { join } from 'path'
 
 export const DB_FILE_NAME = 'casebridge.db'
 
 /**
- * Directory that holds the database: next to the executable, so the app and its
- * data can be moved together.
+ * Directory that holds the database: the per-user application data directory
+ * (`~/.config/CaseBridge`, `%APPDATA%\CaseBridge`, `~/Library/Application Support/CaseBridge`),
+ * which is writable and survives app updates and reinstalls.
  */
 export function resolveDataDir(): string {
-  // Development: keep the database inside the project.
+  // Development: keep the database inside the project, apart from an installed app's data.
   if (!app.isPackaged) return join(app.getAppPath(), 'data')
 
-  // Linux AppImage: the executable runs from a read-only mount; use the .AppImage location.
-  if (process.env['APPIMAGE']) return dirname(process.env['APPIMAGE'])
-
-  // Windows portable build: the executable is unpacked to a temp dir; use the original location.
-  if (process.env['PORTABLE_EXECUTABLE_DIR']) return process.env['PORTABLE_EXECUTABLE_DIR']
-
-  // macOS: execPath is CaseBridge.app/Contents/MacOS/CaseBridge; use the folder containing the .app.
-  if (process.platform === 'darwin') return resolve(dirname(process.execPath), '../../..')
-
-  return dirname(process.execPath)
+  return app.getPath('userData')
 }
 
 export function resolveDbPath(): string {
