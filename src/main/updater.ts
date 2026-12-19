@@ -40,7 +40,8 @@ export function installUpdate(): void {
 }
 
 export function initUpdater(): void {
-  if (!app.isPackaged) return
+  // macOS builds are not signed, and unsigned apps cannot auto-update there.
+  if (!app.isPackaged || process.platform === 'darwin') return
 
   autoUpdater.autoDownload = true
   autoUpdater.autoInstallOnAppQuit = true

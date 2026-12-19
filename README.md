@@ -87,8 +87,12 @@ To publish a version:
    commit and tag.
 2. `git push --follow-tags`: the **Release** workflow (`.github/workflows/release.yml`)
    builds Windows and Linux packages and uploads them to a draft GitHub release.
-3. On GitHub, open the draft release, write the release notes and press **Publish**.
-   Only published releases are offered to users.
+3. On GitHub, open the draft release, fill in **What's new** and press **Publish**.
+   Only published releases are offered to users. The title and the download table
+   (from `.github/release-notes.md`) are added by the workflow.
+
+The macOS build (one universal `.dmg` for Intel and Apple Silicon) is not signed by
+Apple, so it does not auto-update: macOS users download new versions manually.
 
 Windows builds are not code-signed, so on first install Windows SmartScreen shows a
 warning ("More info" → "Run anyway"). It does not affect updates.

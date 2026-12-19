@@ -11,7 +11,7 @@ jobs:
   release:
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -34,5 +34,22 @@ jobs:
         run: |
           npx electron-vite build
           npx electron-builder --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # No Apple certificate: build the macOS app unsigned.
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+  notes:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set release title and download notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          sed "s/{{version}}/$version/g" .github/release-notes.md > "$RUNNER_TEMP/notes.md"
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --title "CaseBridge $version" --notes-file "$RUNNER_TEMP/notes.md"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

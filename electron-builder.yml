@@ -2,27 +2,28 @@ appId: com.casebridge.app
 productName: CaseBridge
 directories:
   buildResources: build
+# Only the built app goes into the package; electron-builder adds package.json and
+# production dependencies itself.
 files:
-  - '!**/.vscode/*'
-  - '!src/*'
-  - '!electron.vite.config.{js,ts,mjs,cjs}'
-  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
-  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
-  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - out/**
+  - resources/**
 asarUnpack:
   - resources/**
 win:
   executableName: casebridge
 nsis:
-  artifactName: ${name}-${version}-setup.${ext}
+  artifactName: CaseBridge-${version}-Windows-Setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
 mac:
+  target:
+    - target: dmg
+      arch: universal
   entitlementsInherit: build/entitlements.mac.plist
   notarize: false
 dmg:
-  artifactName: ${name}-${version}.${ext}
+  artifactName: CaseBridge-${version}-macOS.${ext}
 linux:
   target:
     - AppImage
@@ -30,7 +31,9 @@ linux:
   maintainer: CaseBridge
   category: Utility
 appImage:
-  artifactName: ${name}-${version}.${ext}
+  artifactName: CaseBridge-${version}-Linux-${arch}.${ext}
+deb:
+  artifactName: CaseBridge-${version}-Linux-${arch}.${ext}
 npmRebuild: false
 publish:
   provider: github
