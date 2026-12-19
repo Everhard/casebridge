@@ -191,6 +191,17 @@ const en = {
       saveFailed: 'Could not save the case. Check the entered data.'
     },
     saved: '✓ Case saved'
+  },
+  updates: {
+    version: 'Version {{version}}',
+    check: 'Check for updates',
+    checking: 'Checking for updates…',
+    upToDate: 'You have the latest version',
+    downloading: 'Downloading version {{version}}… {{percent}}%',
+    readyTitle: 'Update available',
+    readyText: 'Version {{version}} is ready to install.',
+    install: 'Restart and update',
+    error: 'Could not check for updates'
   }
 }
 

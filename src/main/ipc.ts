@@ -2,6 +2,7 @@ import { ipcMain } from 'electron'
 import { isLanguage, type Language } from '../shared/language'
 import { getDatabase, getSetting, setSetting } from './db'
 import { createCase, listCases } from './db/cases'
+import { checkForUpdates, getUpdateState, installUpdate } from './updater'
 
 const LANGUAGE_KEY = 'language'
 
@@ -21,4 +22,8 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('cases:list', () => listCases(getDatabase()))
 
   ipcMain.handle('cases:create', (_event, input: unknown) => createCase(getDatabase(), input))
+
+  ipcMain.handle('updater:get-state', () => getUpdateState())
+  ipcMain.handle('updater:check', () => checkForUpdates())
+  ipcMain.handle('updater:install', () => installUpdate())
 }

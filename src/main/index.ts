@@ -5,6 +5,7 @@ import icon from '../../resources/icon.png?asset'
 import { closeDatabase, DatabaseTooNewError, MigrationError, openDatabase } from './db'
 import { getLanguage, registerIpcHandlers } from './ipc'
 import { resolveDbPath } from './paths'
+import { initUpdater } from './updater'
 
 const CHROMIUM_LOCALE = { en: 'en-GB', uk: 'uk' } as const
 
@@ -97,6 +98,7 @@ app.whenReady().then(() => {
 
   registerIpcHandlers()
   createWindow()
+  initUpdater()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

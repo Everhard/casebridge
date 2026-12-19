@@ -1,5 +1,6 @@
 import type { CreateCaseResult, PersonCase } from './cases'
 import type { Language } from './language'
+import type { UpdateState } from './updates'
 
 /** API exposed by the preload script as `window.api`. */
 export interface Api {
@@ -11,5 +12,14 @@ export interface Api {
   cases: {
     list(): Promise<PersonCase[]>
     create(person: PersonCase): Promise<CreateCaseResult>
+  }
+  updates: {
+    getState(): Promise<UpdateState>
+    /** Checks for a new version now; progress arrives through `onState`. */
+    check(): Promise<void>
+    /** Restarts the app into a downloaded update. */
+    install(): Promise<void>
+    /** Subscribes to state changes; returns the unsubscribe function. */
+    onState(listener: (state: UpdateState) => void): () => void
   }
 }

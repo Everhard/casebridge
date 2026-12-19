@@ -32,3 +32,8 @@ linux:
 appImage:
   artifactName: ${name}-${version}.${ext}
 npmRebuild: false
+publish:
+  provider: github
+  owner: Everhard
+  repo: casebridge
+  releaseType: draft

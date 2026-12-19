@@ -14,6 +14,7 @@ import {
   IconShield
 } from './Icons'
 import logoMark from '../assets/logo-mark-light.png'
+import { UpdatePanel } from './UpdatePanel'
 
 interface NavItem {
   label: string
@@ -112,6 +113,8 @@ export function Sidebar({ caseCount, extractCount, onNewCase }: SidebarProps): R
           </div>
         ))}
       </nav>
+
+      <UpdatePanel />
     </aside>
   )
 }

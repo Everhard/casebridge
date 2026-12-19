@@ -72,3 +72,23 @@ a new version starts:
    `tests/__snapshots__/` and commit them.
 6. Before a release, add `tests/fixtures/vN.sql` for the new schema version
    (see `tests/fixtures/README.md`).
+
+## Releasing
+
+Users get new versions through the built-in updater: the app checks GitHub Releases
+shortly after start and every 4 hours, downloads a newer version in the background and
+offers a **Restart and update** button at the bottom of the sidebar. An update that was
+not installed this way is installed when the app is closed. Auto-update works for the
+Windows installer, the AppImage and the deb package.
+
+To publish a version:
+
+1. `npm version patch` (or `minor` / `major`): updates the version and creates a `vX.Y.Z`
+   commit and tag.
+2. `git push --follow-tags`: the **Release** workflow (`.github/workflows/release.yml`)
+   builds Windows and Linux packages and uploads them to a draft GitHub release.
+3. On GitHub, open the draft release, write the release notes and press **Publish**.
+   Only published releases are offered to users.
+
+Windows builds are not code-signed, so on first install Windows SmartScreen shows a
+warning ("More info" → "Run anyway"). It does not affect updates.
