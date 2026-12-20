@@ -29,6 +29,10 @@ export interface Api {
     list(): Promise<PlaceDirectory>
   }
   app: {
+    /** Folder with the database and its backups. */
+    getDataFolder(): Promise<string>
+    /** Opens that folder in the system file manager; false if it could not be opened. */
+    openDataFolder(): Promise<boolean>
     /** Restarts the app, e.g. to apply the language to built-in date fields. */
     relaunch(): Promise<void>
   }

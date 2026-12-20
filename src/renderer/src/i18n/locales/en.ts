@@ -325,6 +325,12 @@ const en = {
       restartHint: 'Date fields will use the new language after a restart.',
       restart: 'Restart now'
     },
+    data: {
+      title: 'Data folder',
+      hint: 'The registry database and its backup copies are kept in this folder.',
+      open: 'Open folder',
+      openFailed: 'Could not open the folder'
+    },
     about: {
       title: 'About CaseBridge'
     }

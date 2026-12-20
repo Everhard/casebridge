@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Language } from '../../../shared/language'
 import { currentLanguage, getLaunchLanguage, LANGUAGE_OPTIONS, setLanguage } from '../i18n'
 import { btn, btnPrimary, cx, panel } from '../lib/ui'
+import { IconFolder } from './Icons'
 import { canCheckForUpdates, updateMessage, useUpdateState } from '../lib/updates'
 
 interface SettingsPageProps {
@@ -14,6 +15,21 @@ export function SettingsPage({ onToast }: SettingsPageProps): React.JSX.Element 
   const [language, setCurrent] = useState<Language>(currentLanguage)
   const [saving, setSaving] = useState(false)
   const update = useUpdateState()
+  const [dataFolder, setDataFolder] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    window.api.app.getDataFolder().then((folder) => {
+      if (!cancelled) setDataFolder(folder)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const openDataFolder = async (): Promise<void> => {
+    if (!(await window.api.app.openDataFolder())) onToast(t('settings.data.openFailed'))
+  }
   // Built-in date fields follow the language Chromium started with.
   const needsRestart = language !== getLaunchLanguage()
 
@@ -86,6 +102,27 @@ export function SettingsPage({ onToast }: SettingsPageProps): React.JSX.Element 
               )}
             </div>
           )}
+        </section>
+
+        <section className={cx(panel, 'p-6')}>
+          <h2 className="text-base font-extrabold">{t('settings.data.title')}</h2>
+          <p className="mt-1 text-[13px] text-ink-3">{t('settings.data.hint')}</p>
+          <div className="mt-4 flex items-center gap-3 max-sm:flex-col max-sm:items-stretch">
+            <code
+              className="min-w-0 flex-1 truncate rounded-control bg-canvas px-3 py-2.5 font-mono text-[12.5px] text-ink-2 select-all"
+              title={dataFolder}
+            >
+              {dataFolder}
+            </code>
+            <button
+              type="button"
+              className={cx(btn, 'shrink-0')}
+              onClick={() => void openDataFolder()}
+            >
+              <IconFolder />
+              {t('settings.data.open')}
+            </button>
+          </div>
         </section>
 
         <section className={cx(panel, 'p-6')}>

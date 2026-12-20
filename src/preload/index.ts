@@ -17,6 +17,8 @@ const api: Api = {
     list: () => ipcRenderer.invoke('places:list')
   },
   app: {
+    getDataFolder: () => ipcRenderer.invoke('app:get-data-folder'),
+    openDataFolder: () => ipcRenderer.invoke('app:open-data-folder'),
     relaunch: () => ipcRenderer.invoke('app:relaunch')
   },
   updates: {
