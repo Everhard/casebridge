@@ -194,6 +194,20 @@ const uk: Translation = {
     },
     saved: '✓ Справу збережено'
   },
+  settings: {
+    title: 'Налаштування',
+    subtitle: 'Інтерфейс і програма',
+    language: {
+      title: 'Мова інтерфейсу',
+      hint: 'Інтерфейс перемикається одразу, вибір зберігається.',
+      changed: 'Мову змінено',
+      restartHint: 'Поля дат перейдуть на нову мову після перезапуску.',
+      restart: 'Перезапустити зараз'
+    },
+    about: {
+      title: 'Про CaseBridge'
+    }
+  },
   updates: {
     version: 'Версія {{version}}',
     check: 'Перевірити оновлення',

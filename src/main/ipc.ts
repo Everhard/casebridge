@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { app, ipcMain } from 'electron'
 import { isLanguage, type Language } from '../shared/language'
 import { getDatabase, getSetting, setSetting } from './db'
 import { createCase, listCases } from './db/cases'
@@ -22,6 +22,14 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('cases:list', () => listCases(getDatabase()))
 
   ipcMain.handle('cases:create', (_event, input: unknown) => createCase(getDatabase(), input))
+
+  ipcMain.handle('app:relaunch', () => {
+    // Under `npm run dev` the renderer comes from the electron-vite dev server, which
+    // stops together with Electron: a relaunched window would stay blank.
+    if (process.env['ELECTRON_RENDERER_URL']) return
+    app.relaunch()
+    app.quit()
+  })
 
   ipcMain.handle('updater:get-state', () => getUpdateState())
   ipcMain.handle('updater:check', () => checkForUpdates())

@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import type { Language } from '../../../shared/language'
 import logoMark from '../assets/logo-mark-light.png'
-import i18n from '../i18n'
+import { LANGUAGE_OPTIONS, setLanguage } from '../i18n'
 import { cx } from '../lib/ui'
 
-// Shown before a language is chosen, so the texts here are bilingual and not translated.
-const OPTIONS: { value: Language; name: string; hint: string }[] = [
-  { value: 'uk', name: 'Українська', hint: 'Інтерфейс українською мовою' },
-  { value: 'en', name: 'English', hint: 'Interface in English' }
-]
+// Shown before a language is chosen, so the hints here are written in each language, not translated.
+const HINTS: Record<Language, string> = {
+  uk: 'Інтерфейс українською мовою',
+  en: 'Interface in English'
+}
 
 interface LanguagePickerProps {
   onChosen: (language: Language) => void
@@ -22,8 +22,7 @@ export function LanguagePicker({ onChosen }: LanguagePickerProps): React.JSX.Ele
     setSaving(language)
     setError(null)
     try {
-      await window.api.settings.setLanguage(language)
-      await i18n.changeLanguage(language)
+      await setLanguage(language)
       onChosen(language)
     } catch (e) {
       setError(String(e))
@@ -46,7 +45,7 @@ export function LanguagePicker({ onChosen }: LanguagePickerProps): React.JSX.Ele
         <h1 className="mt-8 text-lg font-bold text-white">Оберіть мову · Choose your language</h1>
 
         <div className="mt-6 grid w-full grid-cols-2 gap-4 max-sm:grid-cols-1">
-          {OPTIONS.map(({ value, name, hint }) => (
+          {LANGUAGE_OPTIONS.map(({ value, name }) => (
             <button
               key={value}
               type="button"
@@ -62,7 +61,7 @@ export function LanguagePicker({ onChosen }: LanguagePickerProps): React.JSX.Ele
                 {value}
               </span>
               <span className="text-xl font-bold text-white">{name}</span>
-              <span className="text-[13px] text-side-ink">{hint}</span>
+              <span className="text-[13px] text-side-ink">{HINTS[value]}</span>
             </button>
           ))}
         </div>

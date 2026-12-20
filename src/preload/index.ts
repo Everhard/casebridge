@@ -11,6 +11,9 @@ const api: Api = {
     list: () => ipcRenderer.invoke('cases:list'),
     create: (person) => ipcRenderer.invoke('cases:create', person)
   },
+  app: {
+    relaunch: () => ipcRenderer.invoke('app:relaunch')
+  },
   updates: {
     getState: () => ipcRenderer.invoke('updater:get-state'),
     check: () => ipcRenderer.invoke('updater:check'),

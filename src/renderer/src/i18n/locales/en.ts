@@ -192,6 +192,20 @@ const en = {
     },
     saved: '✓ Case saved'
   },
+  settings: {
+    title: 'Settings',
+    subtitle: 'Interface and application',
+    language: {
+      title: 'Interface language',
+      hint: 'The interface switches immediately and the choice is saved.',
+      changed: 'Language changed',
+      restartHint: 'Date fields will use the new language after a restart.',
+      restart: 'Restart now'
+    },
+    about: {
+      title: 'About CaseBridge'
+    }
+  },
   updates: {
     version: 'Version {{version}}',
     check: 'Check for updates',

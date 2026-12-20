@@ -13,6 +13,10 @@ export interface Api {
     list(): Promise<PersonCase[]>
     create(person: PersonCase): Promise<CreateCaseResult>
   }
+  app: {
+    /** Restarts the app, e.g. to apply the language to built-in date fields. */
+    relaunch(): Promise<void>
+  }
   updates: {
     getState(): Promise<UpdateState>
     /** Checks for a new version now; progress arrives through `onState`. */

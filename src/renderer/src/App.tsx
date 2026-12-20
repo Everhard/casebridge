@@ -4,15 +4,17 @@ import { CaseDrawer } from './components/CaseDrawer'
 import { CaseRegistry } from './components/CaseRegistry'
 import { IconDownload, IconPlus } from './components/Icons'
 import { NewCaseModal } from './components/NewCaseModal'
+import { SettingsPage } from './components/SettingsPage'
 import { Sidebar } from './components/Sidebar'
 import { StatsCards } from './components/StatsCards'
 import { btn, btnPrimary, cx } from './lib/ui'
-import type { PersonCase } from './types'
+import type { Page, PersonCase } from './types'
 
 type Overlay = 'none' | 'drawer' | 'form'
 
 function App(): React.JSX.Element {
   const { t } = useTranslation()
+  const [page, setPage] = useState<Page>('registry')
   const [cases, setCases] = useState<PersonCase[]>([])
   const [overlay, setOverlay] = useState<Overlay>('none')
   const [openCode, setOpenCode] = useState<string | null>(null)
@@ -80,28 +82,40 @@ function App(): React.JSX.Element {
         caseCount={cases.length}
         extractCount={cases.filter((p) => p.docKSh).length}
         onNewCase={openForm}
+        page={page}
+        onNavigate={setPage}
       />
 
       <main className="min-w-0 flex-1 px-[34px] pt-[26px] pb-10 max-md:p-[18px]">
-        <div className="mb-6 flex items-center gap-4">
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-[-0.5px]">{t('page.title')}</h1>
-            <p className="mt-0.5 text-[13px] text-ink-3">{t('page.subtitle')}</p>
-          </div>
-          <div className="ml-auto flex gap-2.5">
-            <button type="button" className={btn} onClick={() => showToast(t('page.exportTodo'))}>
-              <IconDownload />
-              {t('page.export')}
-            </button>
-            <button type="button" className={btnPrimary} onClick={openForm}>
-              <IconPlus strokeWidth={2.5} />
-              {t('page.newCase')}
-            </button>
-          </div>
-        </div>
+        {page === 'settings' ? (
+          <SettingsPage onToast={showToast} />
+        ) : (
+          <>
+            <div className="mb-6 flex items-center gap-4">
+              <div>
+                <h1 className="text-2xl font-extrabold tracking-[-0.5px]">{t('page.title')}</h1>
+                <p className="mt-0.5 text-[13px] text-ink-3">{t('page.subtitle')}</p>
+              </div>
+              <div className="ml-auto flex gap-2.5">
+                <button
+                  type="button"
+                  className={btn}
+                  onClick={() => showToast(t('page.exportTodo'))}
+                >
+                  <IconDownload />
+                  {t('page.export')}
+                </button>
+                <button type="button" className={btnPrimary} onClick={openForm}>
+                  <IconPlus strokeWidth={2.5} />
+                  {t('page.newCase')}
+                </button>
+              </div>
+            </div>
 
-        <StatsCards cases={cases} />
-        <CaseRegistry cases={cases} onOpen={openCase} />
+            <StatsCards cases={cases} />
+            <CaseRegistry cases={cases} onOpen={openCase} />
+          </>
+        )}
       </main>
 
       <div

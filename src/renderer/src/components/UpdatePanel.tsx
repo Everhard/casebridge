@@ -1,22 +1,5 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { UpdateState } from '../../../shared/updates'
-
-function useUpdateState(): UpdateState | null {
-  const [state, setState] = useState<UpdateState | null>(null)
-  useEffect(() => {
-    let active = true
-    const unsubscribe = window.api.updates.onState(setState)
-    window.api.updates.getState().then((initial) => {
-      if (active) setState((current) => current ?? initial)
-    })
-    return () => {
-      active = false
-      unsubscribe()
-    }
-  }, [])
-  return state
-}
+import { canCheckForUpdates, updateMessage, useUpdateState } from '../lib/updates'
 
 /** Bottom of the sidebar: app version, update check and the one-click install. */
 export function UpdatePanel(): React.JSX.Element | null {
@@ -46,15 +29,8 @@ export function UpdatePanel(): React.JSX.Element | null {
     )
   }
 
-  let message: string | null = null
-  if (status.kind === 'checking') message = t('updates.checking')
-  if (status.kind === 'upToDate') message = t('updates.upToDate')
-  if (status.kind === 'error') message = t('updates.error')
-  if (status.kind === 'downloading') {
-    message = t('updates.downloading', { version: status.version, percent: status.percent })
-  }
-
-  const canCheck = status.kind === 'idle' || status.kind === 'upToDate' || status.kind === 'error'
+  const message = updateMessage(status, t)
+  const canCheck = canCheckForUpdates(status)
 
   return (
     <div className="mt-auto px-3 pt-6 text-[11.5px] leading-snug text-side-mute">

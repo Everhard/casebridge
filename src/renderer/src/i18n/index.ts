@@ -19,7 +19,18 @@ export function systemLanguage(): Language {
   return navigator.language.toLowerCase().startsWith('uk') ? 'uk' : 'en'
 }
 
+let launchLanguage: Language = 'en'
+
+/**
+ * Language the app started with. Built-in Chromium widgets such as date fields keep it
+ * until the app restarts.
+ */
+export function getLaunchLanguage(): Language {
+  return launchLanguage
+}
+
 export async function initI18n(language: Language): Promise<void> {
+  launchLanguage = language
   await i18n.use(initReactI18next).init({
     resources,
     lng: language,
@@ -30,6 +41,18 @@ export async function initI18n(language: Language): Promise<void> {
       escapeValue: false
     }
   })
+}
+
+/** Interface languages, each named in its own language (not translated). */
+export const LANGUAGE_OPTIONS: { value: Language; name: string }[] = [
+  { value: 'uk', name: 'Українська' },
+  { value: 'en', name: 'English' }
+]
+
+/** Saves the interface language and switches the interface to it. */
+export async function setLanguage(language: Language): Promise<void> {
+  await window.api.settings.setLanguage(language)
+  await i18n.changeLanguage(language)
 }
 
 export function currentLanguage(): Language {

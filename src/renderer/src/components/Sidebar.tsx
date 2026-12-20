@@ -14,13 +14,15 @@ import {
   IconShield
 } from './Icons'
 import logoMark from '../assets/logo-mark-light.png'
+import type { Page } from '../types'
 import { UpdatePanel } from './UpdatePanel'
 
 interface NavItem {
   label: string
   icon: ComponentType<SVGProps<SVGSVGElement>>
   count?: number
-  active?: boolean
+  /** Page this item opens. */
+  page?: Page
   onClick?: () => void
 }
 
@@ -28,16 +30,24 @@ interface SidebarProps {
   caseCount: number
   extractCount: number
   onNewCase: () => void
+  page: Page
+  onNavigate: (page: Page) => void
 }
 
-export function Sidebar({ caseCount, extractCount, onNewCase }: SidebarProps): React.JSX.Element {
+export function Sidebar({
+  caseCount,
+  extractCount,
+  onNewCase,
+  page,
+  onNavigate
+}: SidebarProps): React.JSX.Element {
   const { t } = useTranslation()
   const groups: { label: string; items: NavItem[] }[] = [
     {
       label: t('nav.work'),
       items: [
         { label: t('nav.overview'), icon: IconOverview },
-        { label: t('nav.registry'), icon: IconPeople, count: caseCount, active: true },
+        { label: t('nav.registry'), icon: IconPeople, count: caseCount, page: 'registry' },
         { label: t('nav.newCase'), icon: IconPlus, onClick: onNewCase },
         { label: t('nav.contacts'), icon: IconPhone }
       ]
@@ -55,7 +65,7 @@ export function Sidebar({ caseCount, extractCount, onNewCase }: SidebarProps): R
       label: t('nav.analytics'),
       items: [
         { label: t('nav.reports'), icon: IconChart },
-        { label: t('nav.settings'), icon: IconSettings }
+        { label: t('nav.settings'), icon: IconSettings, page: 'settings' }
       ]
     }
   ]
@@ -83,33 +93,36 @@ export function Sidebar({ caseCount, extractCount, onNewCase }: SidebarProps): R
             <div className="px-3 pt-4 pb-2 text-[10.5px] font-bold tracking-[1.2px] text-[#56627c] uppercase">
               {group.label}
             </div>
-            {group.items.map(({ label, icon: ItemIcon, count, active, onClick }) => (
-              <button
-                key={label}
-                type="button"
-                className={cx(
-                  'flex w-full cursor-pointer items-center gap-3 rounded-[10px] border-0 px-3 py-2.5 text-left text-[13.5px] font-semibold transition hover:bg-side-2 hover:text-white [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:opacity-90',
-                  active
-                    ? 'bg-linear-90 from-accent/25 to-accent/5 text-white shadow-[inset_3px_0_0_var(--color-accent)]'
-                    : 'bg-transparent text-side-ink'
-                )}
-                aria-current={active ? 'page' : undefined}
-                onClick={onClick}
-              >
-                <ItemIcon />
-                {label}
-                {count !== undefined && (
-                  <span
-                    className={cx(
-                      'ml-auto rounded-full px-2 py-0.5 text-[11px]',
-                      active ? 'bg-accent text-white' : 'bg-side-2 text-[#cdd6e6]'
-                    )}
-                  >
-                    {count}
-                  </span>
-                )}
-              </button>
-            ))}
+            {group.items.map(({ label, icon: ItemIcon, count, page: target, onClick }) => {
+              const active = target !== undefined && target === page
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  className={cx(
+                    'flex w-full cursor-pointer items-center gap-3 rounded-[10px] border-0 px-3 py-2.5 text-left text-[13.5px] font-semibold transition hover:bg-side-2 hover:text-white [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:opacity-90',
+                    active
+                      ? 'bg-linear-90 from-accent/25 to-accent/5 text-white shadow-[inset_3px_0_0_var(--color-accent)]'
+                      : 'bg-transparent text-side-ink'
+                  )}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={target ? () => onNavigate(target) : onClick}
+                >
+                  <ItemIcon />
+                  {label}
+                  {count !== undefined && (
+                    <span
+                      className={cx(
+                        'ml-auto rounded-full px-2 py-0.5 text-[11px]',
+                        active ? 'bg-accent text-white' : 'bg-side-2 text-[#cdd6e6]'
+                      )}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
           </div>
         ))}
       </nav>
