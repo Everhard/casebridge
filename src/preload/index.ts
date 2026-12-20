@@ -13,6 +13,9 @@ const api: Api = {
     update: (code, person) => ipcRenderer.invoke('cases:update', code, person),
     delete: (code) => ipcRenderer.invoke('cases:delete', code)
   },
+  places: {
+    list: () => ipcRenderer.invoke('places:list')
+  },
   app: {
     relaunch: () => ipcRenderer.invoke('app:relaunch')
   },

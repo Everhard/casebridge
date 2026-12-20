@@ -1,4 +1,5 @@
 import { CASE_STATUSES, type CaseStatus, type PersonCase } from '../../../shared/cases'
+import type { Region, Settlement } from '../../../shared/places'
 
 /** Data younger than this many days is fresh. */
 export const FRESH_DAYS = 30
@@ -39,8 +40,10 @@ export interface Overview {
   /** Detentions per year, oldest first; cases without a date are counted apart. */
   byYear: { year: string; count: number }[]
   withoutDate: number
-  /** Settlements with the most cases, largest first. */
-  topPlaces: { place: string; count: number }[]
+  /** Regions of disappearance with the most cases, largest first. */
+  topRegions: { region: Region; count: number }[]
+  /** Settlements of disappearance with the most cases, with their region, largest first. */
+  topSettlements: { settlement: Settlement; region: Region | null; count: number }[]
   attention: AttentionItem[]
   recent: PersonCase[]
 }
@@ -73,7 +76,12 @@ export function buildOverview(cases: PersonCase[], now = new Date(), limit = 5):
   >
   const freshness: Record<Freshness, number> = { fresh: 0, aging: 0, stale: 0 }
   const years = new Map<string, number>()
-  const places = new Map<string, number>()
+  // Counted by id: same-named settlements in different regions stay apart.
+  const regions = new Map<number, { region: Region; count: number }>()
+  const settlements = new Map<
+    number,
+    { settlement: Settlement; region: Region | null; count: number }
+  >()
   const attention: AttentionItem[] = []
   let withoutDate = 0
 
@@ -84,8 +92,17 @@ export function buildOverview(cases: PersonCase[], now = new Date(), limit = 5):
     if (p.date) years.set(p.date.slice(0, 4), (years.get(p.date.slice(0, 4)) ?? 0) + 1)
     else withoutDate++
 
-    const place = p.place.trim()
-    if (place) places.set(place, (places.get(place) ?? 0) + 1)
+    const { region, settlement } = p.detPlace
+    if (region) {
+      const entry = regions.get(region.id) ?? { region, count: 0 }
+      entry.count++
+      regions.set(region.id, entry)
+    }
+    if (settlement) {
+      const entry = settlements.get(settlement.id) ?? { settlement, region, count: 0 }
+      entry.count++
+      settlements.set(settlement.id, entry)
+    }
 
     const days = daysSince(p.upd, now)
     const reasons = reasonsFor(p, days)
@@ -104,9 +121,11 @@ export function buildOverview(cases: PersonCase[], now = new Date(), limit = 5):
       .map(([year, count]) => ({ year, count }))
       .sort((a, b) => a.year.localeCompare(b.year)),
     withoutDate,
-    topPlaces: [...places]
-      .map(([place, count]) => ({ place, count }))
-      .sort((a, b) => b.count - a.count || a.place.localeCompare(b.place))
+    topRegions: [...regions.values()]
+      .sort((a, b) => b.count - a.count || a.region.name.localeCompare(b.region.name))
+      .slice(0, limit),
+    topSettlements: [...settlements.values()]
+      .sort((a, b) => b.count - a.count || a.settlement.name.localeCompare(b.settlement.name))
       .slice(0, limit),
     attention,
     recent: [...cases].sort((a, b) => b.upd.localeCompare(a.upd)).slice(0, limit)

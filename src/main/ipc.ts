@@ -2,6 +2,7 @@ import { app, ipcMain } from 'electron'
 import { isLanguage, type Language } from '../shared/language'
 import { getDatabase, getSetting, setSetting } from './db'
 import { createCase, deleteCase, listCases, updateCase } from './db/cases'
+import { listPlaces } from './db/places'
 import { checkForUpdates, getUpdateState, installUpdate } from './updater'
 
 const LANGUAGE_KEY = 'language'
@@ -28,6 +29,8 @@ export function registerIpcHandlers(): void {
   )
 
   ipcMain.handle('cases:delete', (_event, code: unknown) => deleteCase(getDatabase(), code))
+
+  ipcMain.handle('places:list', () => listPlaces(getDatabase()))
 
   ipcMain.handle('app:relaunch', () => {
     // Under `npm run dev` the renderer comes from the electron-vite dev server, which

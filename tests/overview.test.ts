@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import type { PersonCase } from '../src/shared/cases'
+import type { CasePlace, Region, Settlement } from '../src/shared/places'
 import { buildOverview, freshnessOf, percent } from '../src/renderer/src/lib/overview'
 
 const NOW = new Date('2026-12-20T12:00:00Z')
+
+const KYIV_OBLAST: Region = { id: 1, country: 'UA', code: 'UA-32', name: 'Київська область' }
+const KHARKIV_OBLAST: Region = { id: 2, country: 'UA', code: 'UA-63', name: 'Харківська область' }
+const BUCHA: Settlement = { id: 10, regionId: 1, name: 'Буча', kind: 'city' }
+const IRPIN: Settlement = { id: 11, regionId: 1, name: 'Ірпінь', kind: 'city' }
+// Same name as in the Kyiv region: must be counted apart.
+const BUCHA_KHARKIV: Settlement = { id: 12, regionId: 2, name: 'Буча', kind: 'village' }
+
+const at = (region: Region, settlement: Settlement | null = null): CasePlace => ({
+  country: 'UA',
+  region,
+  settlement
+})
 
 function person(code: string, patch: Partial<PersonCase> = {}): PersonCase {
   return {
@@ -14,9 +28,11 @@ function person(code: string, patch: Partial<PersonCase> = {}): PersonCase {
     sex: 'male',
     profBefore: '',
     date: '',
-    place: '',
+    detPlace: { country: '', region: null, settlement: null },
+    placeOld: '',
     circ: '',
     loc: '',
+    locPlace: { country: '', region: null, settlement: null },
     locAsOf: '',
     locSrc: '',
     court: '',
@@ -46,28 +62,44 @@ describe('overview', () => {
     expect(freshnessOf('2026-01-01', NOW)).toBe('stale')
   })
 
-  it('counts statuses, documents, years and settlements', () => {
+  it('counts statuses, documents, years and places of disappearance', () => {
     const o = buildOverview(
       [
-        person('A', { status: 'held', date: '2022-03-10', place: 'Буча' }),
-        person('B', { status: 'missing', date: '2022-05-01', place: 'Буча', docKSh: false }),
-        person('C', { status: 'free', date: '2023-01-01', place: 'Ірпінь', docPD: false }),
-        person('D', { status: 'check' })
+        person('A', { status: 'held', date: '2022-03-10', detPlace: at(KYIV_OBLAST, BUCHA) }),
+        person('B', {
+          status: 'missing',
+          date: '2022-05-01',
+          detPlace: at(KYIV_OBLAST, BUCHA),
+          docKSh: false
+        }),
+        person('C', {
+          status: 'free',
+          date: '2023-01-01',
+          detPlace: at(KYIV_OBLAST, IRPIN),
+          docPD: false
+        }),
+        person('D', { status: 'check', detPlace: at(KHARKIV_OBLAST, BUCHA_KHARKIV) }),
+        person('E', { status: 'check', detPlace: at(KHARKIV_OBLAST) })
       ],
       NOW
     )
-    expect(o.total).toBe(4)
-    expect(o.byStatus).toEqual({ held: 1, missing: 1, check: 1, free: 1 })
-    expect(o.withExtract).toBe(3)
-    expect(o.withConsent).toBe(3)
+    expect(o.total).toBe(5)
+    expect(o.byStatus).toEqual({ held: 1, missing: 1, check: 2, free: 1 })
+    expect(o.withExtract).toBe(4)
+    expect(o.withConsent).toBe(4)
     expect(o.byYear).toEqual([
       { year: '2022', count: 2 },
       { year: '2023', count: 1 }
     ])
-    expect(o.withoutDate).toBe(1)
-    expect(o.topPlaces).toEqual([
-      { place: 'Буча', count: 2 },
-      { place: 'Ірпінь', count: 1 }
+    expect(o.withoutDate).toBe(2)
+    expect(o.topRegions).toEqual([
+      { region: KYIV_OBLAST, count: 3 },
+      { region: KHARKIV_OBLAST, count: 2 }
+    ])
+    expect(o.topSettlements).toEqual([
+      { settlement: BUCHA, region: KYIV_OBLAST, count: 2 },
+      { settlement: BUCHA_KHARKIV, region: KHARKIV_OBLAST, count: 1 },
+      { settlement: IRPIN, region: KYIV_OBLAST, count: 1 }
     ])
   })
 

@@ -12,9 +12,11 @@ const sample: PersonCase = {
   sex: 'male',
   profBefore: '',
   date: '2022-03-01',
-  place: 'Test',
+  detPlace: { country: 'UA', region: null, settlement: null },
+  placeOld: 'Test',
   circ: '',
   loc: '',
+  locPlace: { country: '', region: null, settlement: null },
   locAsOf: '',
   locSrc: '',
   court: '',
@@ -52,7 +54,13 @@ describe('cases', () => {
 
   it('accepts a case without detention date, settlement and contact name', () => {
     const { db } = openDatabase(':memory:')
-    const partial = { ...sample, date: '', place: '', contact: '' }
+    const partial = {
+      ...sample,
+      date: '',
+      detPlace: { country: '', region: null, settlement: null },
+      placeOld: '',
+      contact: ''
+    }
     expect(createCase(db, partial)).toEqual({ ok: true, case: partial })
     expect(listCases(db)).toEqual([partial])
     db.close()
@@ -74,7 +82,7 @@ describe('cases', () => {
   it('updates a case, including its code', () => {
     const { db } = openDatabase(':memory:')
     createCase(db, sample)
-    const changed = { ...sample, code: 'T-0002', place: 'Київ', docKSh: true }
+    const changed = { ...sample, code: 'T-0002', placeOld: 'Київ', docKSh: true }
     expect(updateCase(db, 'T-0001', changed)).toEqual({ ok: true, case: changed })
     expect(listCases(db)).toEqual([changed])
     db.close()

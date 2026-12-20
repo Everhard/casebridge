@@ -1,4 +1,11 @@
-import type { CreateCaseResult, DeleteCaseResult, PersonCase, UpdateCaseResult } from './cases'
+import type {
+  CaseInput,
+  CreateCaseResult,
+  DeleteCaseResult,
+  PersonCase,
+  UpdateCaseResult
+} from './cases'
+import type { PlaceDirectory } from './places'
 import type { Language } from './language'
 import type { UpdateState } from './updates'
 
@@ -11,11 +18,15 @@ export interface Api {
   }
   cases: {
     list(): Promise<PersonCase[]>
-    create(person: PersonCase): Promise<CreateCaseResult>
+    create(person: CaseInput): Promise<CreateCaseResult>
     /** Saves changes to the case currently stored under `code`. */
-    update(code: string, person: PersonCase): Promise<UpdateCaseResult>
+    update(code: string, person: CaseInput): Promise<UpdateCaseResult>
     /** Permanently deletes the case with this code. */
     delete(code: string): Promise<DeleteCaseResult>
+  }
+  places: {
+    /** All regions and settlements in the directory. */
+    list(): Promise<PlaceDirectory>
   }
   app: {
     /** Restarts the app, e.g. to apply the language to built-in date fields. */

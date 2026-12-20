@@ -61,8 +61,10 @@ const en = {
       empty: 'No detention dates yet'
     },
     places: {
-      title: 'Settlements',
-      empty: 'No settlements yet'
+      title: 'Places of disappearance',
+      byRegion: 'Regions',
+      bySettlement: 'Settlements',
+      empty: 'No places chosen yet'
     },
     recent: {
       title: 'Recently updated'
@@ -143,6 +145,61 @@ const en = {
     releasedOn: 'Released {{date}}',
     close: 'Close'
   },
+  places: {
+    country: 'Country',
+    region: 'Region',
+    settlement: 'Settlement',
+    kind: 'Type of settlement',
+    detention: 'Place of detention / disappearance',
+    location: 'Where the place of detention is',
+    search: 'Start typing…',
+    add: 'Add “{{name}}”',
+    isNew: 'new',
+    noMatches: 'Nothing found',
+    pickRegionFirst: 'Choose a region first',
+    pickCountryFirst: 'Choose a country first',
+    clear: 'Clear',
+    previously: 'Previously entered: {{text}}. Choose the settlement from the list.',
+    kinds: {
+      city: 'City',
+      town: 'Town',
+      village: 'Village'
+    },
+    kindPrefix: {
+      city: '',
+      town: '',
+      village: ''
+    },
+    regions: {
+      'UA-43': 'Autonomous Republic of Crimea',
+      'UA-05': 'Vinnytsia Oblast',
+      'UA-07': 'Volyn Oblast',
+      'UA-12': 'Dnipropetrovsk Oblast',
+      'UA-14': 'Donetsk Oblast',
+      'UA-18': 'Zhytomyr Oblast',
+      'UA-21': 'Zakarpattia Oblast',
+      'UA-23': 'Zaporizhzhia Oblast',
+      'UA-26': 'Ivano-Frankivsk Oblast',
+      'UA-30': 'Kyiv',
+      'UA-32': 'Kyiv Oblast',
+      'UA-35': 'Kirovohrad Oblast',
+      'UA-09': 'Luhansk Oblast',
+      'UA-46': 'Lviv Oblast',
+      'UA-48': 'Mykolaiv Oblast',
+      'UA-51': 'Odesa Oblast',
+      'UA-53': 'Poltava Oblast',
+      'UA-56': 'Rivne Oblast',
+      'UA-40': 'Sevastopol',
+      'UA-59': 'Sumy Oblast',
+      'UA-61': 'Ternopil Oblast',
+      'UA-63': 'Kharkiv Oblast',
+      'UA-65': 'Kherson Oblast',
+      'UA-68': 'Khmelnytskyi Oblast',
+      'UA-71': 'Cherkasy Oblast',
+      'UA-77': 'Chernivtsi Oblast',
+      'UA-74': 'Chernihiv Oblast'
+    }
+  },
   card: {
     ageSex: 'Age / sex',
     detention: 'Detention',
@@ -166,6 +223,7 @@ const en = {
     place: 'Settlement',
     circumstances: 'Circumstances of detention / disappearance',
     location: 'Probable place of detention',
+    locationPlace: 'Location',
     asOf: 'As of',
     source: 'Source of information',
     status: 'Coordination HQ status',

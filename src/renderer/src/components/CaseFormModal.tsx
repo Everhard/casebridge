@@ -1,6 +1,9 @@
 import { useState, type ReactNode } from 'react'
+import { PlacePicker } from './PlacePicker'
 import { useTranslation } from 'react-i18next'
 import type { Translation } from '../i18n/locales/en'
+import type { CaseInput } from '../../../shared/cases'
+import { placeToInput, type PlaceDirectory, type PlaceInput } from '../../../shared/places'
 import { todayIso } from '../lib/format'
 import { btn, btnPrimary, closeBtn, cx, formControl } from '../lib/ui'
 import {
@@ -46,6 +49,14 @@ function In({
       <label className="mb-1.5 block text-xs font-bold text-ink-2">{label}</label>
       {children}
     </div>
+  )
+}
+
+function SubHeading({ children }: { children: ReactNode }): React.JSX.Element {
+  return (
+    <h3 className="col-span-full -mb-1 border-t border-line pt-4 text-[13px] font-extrabold">
+      {children}
+    </h3>
   )
 }
 
@@ -101,8 +112,10 @@ interface CaseFormModalProps {
   initial: PersonCase | null
   /** Codes of the other cases, to catch duplicates before saving. */
   existingCodes: string[]
+  /** Regions and settlements to choose from. */
+  places: PlaceDirectory
   onCancel: () => void
-  onSave: (person: PersonCase) => Promise<boolean>
+  onSave: (person: CaseInput) => Promise<boolean>
   onError: (message: string) => void
 }
 
@@ -111,12 +124,20 @@ export function CaseFormModal({
   open,
   initial: v,
   existingCodes,
+  places,
   onCancel,
   onSave,
   onError
 }: CaseFormModalProps): React.JSX.Element {
   const { t } = useTranslation()
   const [step, setStep] = useState(0)
+  // Most cases happen in Ukraine, so a new case starts there.
+  const [detPlace, setDetPlace] = useState<PlaceInput>(() =>
+    v ? placeToInput(v.detPlace) : { country: 'UA', region: null, settlement: null }
+  )
+  const [locPlace, setLocPlace] = useState<PlaceInput>(() =>
+    v ? placeToInput(v.locPlace) : { country: '', region: null, settlement: null }
+  )
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
     e.preventDefault()
@@ -144,9 +165,11 @@ export function CaseFormModal({
       sex: str('sex') as Sex,
       profBefore: str('profBefore'),
       date: str('date'),
-      place: str('place'),
+      detPlace,
+      placeOld: v?.placeOld ?? '',
       circ: str('circ'),
       loc: str('loc'),
+      locPlace,
       locAsOf: str('locAsOf'),
       locSrc: str('locSrc'),
       court: str('court'),
@@ -282,9 +305,17 @@ export function CaseFormModal({
             <In label={t('fields.detentionDate')}>
               <input className={formControl} name="date" defaultValue={v?.date} type="date" />
             </In>
-            <In label={t('fields.place')}>
-              <input className={formControl} name="place" defaultValue={v?.place} />
-            </In>
+            <SubHeading>{t('places.detention')}</SubHeading>
+            <PlacePicker
+              value={detPlace}
+              onChange={setDetPlace}
+              places={places}
+              note={
+                v?.placeOld && detPlace.settlement === null
+                  ? t('places.previously', { text: v.placeOld })
+                  : undefined
+              }
+            />
             <In label={t('fields.circumstances')} full>
               <textarea className={textArea} name="circ" defaultValue={v?.circ} />
             </In>
@@ -294,6 +325,8 @@ export function CaseFormModal({
             <In label={t('fields.location')} full>
               <input className={formControl} name="loc" defaultValue={v?.loc} />
             </In>
+            <SubHeading>{t('places.location')}</SubHeading>
+            <PlacePicker value={locPlace} onChange={setLocPlace} places={places} />
             <In label={t('fields.asOf')}>
               <input className={formControl} name="locAsOf" defaultValue={v?.locAsOf} type="date" />
             </In>

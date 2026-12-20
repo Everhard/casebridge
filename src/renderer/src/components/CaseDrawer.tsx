@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ageFrom, formatDate } from '../lib/format'
+import { usePlaceNames } from '../lib/places'
 import { badge, closeBtn, cx, panel } from '../lib/ui'
 import type { PersonCase } from '../types'
 import { Avatar } from './common'
@@ -97,6 +98,7 @@ function DocRow({ name, ok, sub }: { name: string; ok: boolean; sub: string }): 
 
 function CardTab({ p }: { p: PersonCase }): React.JSX.Element {
   const { t } = useTranslation()
+  const names = usePlaceNames()
   const age = ageFrom(p.dob)
   return (
     <>
@@ -115,7 +117,7 @@ function CardTab({ p }: { p: PersonCase }): React.JSX.Element {
       <Section title={t('drawer.sections.detention')} icon="⚑" tone="bg-danger-soft text-danger">
         <Fields>
           <Field label={t('fields.detentionDate')} value={formatDate(p.date)} />
-          <Field label={t('fields.place')} value={p.place} />
+          <Field label={t('places.detention')} value={names.full(p.detPlace) || p.placeOld} full />
           <Field label={t('fields.circumstances')} value={p.circ} full />
         </Fields>
       </Section>
@@ -123,6 +125,7 @@ function CardTab({ p }: { p: PersonCase }): React.JSX.Element {
       <Section title={t('drawer.sections.custody')} icon="⌂" tone="bg-iris-soft text-iris">
         <Fields>
           <Field label={t('fields.location')} value={p.loc} full />
+          <Field label={t('fields.locationPlace')} value={names.full(p.locPlace)} full />
           <Field label={t('fields.asOf')} value={formatDate(p.locAsOf)} />
           <Field label={t('fields.source')} value={p.locSrc} />
           <Field label={t('fields.status')} value={t(`status.${p.status}`)} />

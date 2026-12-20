@@ -6,6 +6,7 @@ import { DatabaseTooNewError, MigrationError, openDatabase } from '../src/main/d
 import { getSchemaVersion, migrate, pruneBackups } from '../src/main/db/migrate'
 import { loadMigrations, validateMigrations, type Migration } from '../src/main/db/migrations'
 import { listCases } from '../src/main/db/cases'
+import { listPlaces } from '../src/main/db/places'
 import { dumpSchema, tempDir } from './helpers'
 
 const migrations = loadMigrations()
@@ -113,14 +114,41 @@ describe('version 3: optional detention fields, no profession', () => {
     const after = db.prepare('SELECT * FROM cases').all() as Record<string, unknown>[]
     const { profession, ...kept } = before[0]
     expect(profession).toBe('Водій')
-    expect(after).toEqual([kept])
+    // Later versions add columns; everything that was there is kept.
+    expect(after).toEqual([expect.objectContaining(kept)])
+    expect(after[0]).not.toHaveProperty('profession')
     expect(listCases(db)[0]).toMatchObject({
       code: 'CB-2026-0001',
       profBefore: 'Механік',
       date: '2022-03-10',
-      place: 'Гостомель',
+      placeOld: 'Гостомель',
       contact: 'Петренко Ольга'
     })
+    db.close()
+  })
+})
+
+describe('version 4: places as directories', () => {
+  it("keeps the typed settlement and adds Ukraine's regions", () => {
+    const file = join(dir, 'casebridge.db')
+    const old = new DatabaseSync(file)
+    old.exec(readFileSync(join(__dirname, 'fixtures', 'v3.sql'), 'utf8'))
+    old.close()
+
+    const { db } = openDatabase(file)
+    const [first, second] = listCases(db).sort((a, b) => a.code.localeCompare(b.code))
+    expect(first).toMatchObject({
+      code: 'CB-2026-0001',
+      placeOld: 'Гостомель',
+      loc: 'СІЗО-2',
+      detPlace: { country: '', region: null, settlement: null },
+      locPlace: { country: '', region: null, settlement: null }
+    })
+    expect(second.placeOld).toBe('')
+    const regions = listPlaces(db).regions
+    expect(regions).toHaveLength(27)
+    expect(regions.every((r) => r.country === 'UA' && /^UA-\d\d$/.test(r.code ?? ''))).toBe(true)
+    expect(regions.map((r) => r.name)).toContain('Донецька область')
     db.close()
   })
 })

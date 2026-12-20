@@ -1,8 +1,15 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CASE_STATUSES, type CaseStatus } from '../../../shared/cases'
 import { formatDate, todayIso } from '../lib/format'
-import { buildOverview, percent, type AttentionReason, type Freshness } from '../lib/overview'
+import {
+  buildOverview,
+  percent,
+  type AttentionReason,
+  type Freshness,
+  type Overview
+} from '../lib/overview'
+import { usePlaceNames } from '../lib/places'
 import { btn, btnPrimary, cx, panel } from '../lib/ui'
 import type { PersonCase } from '../types'
 import { Avatar, Freshness as FreshnessDate } from './common'
@@ -89,6 +96,83 @@ function Meter({
   )
 }
 
+type PlaceLevel = 'region' | 'settlement'
+
+/** Places of disappearance, counted by region or by settlement. */
+function PlacesCard({ overview: o }: { overview: Overview }): React.JSX.Element {
+  const { t } = useTranslation()
+  const names = usePlaceNames()
+  const [level, setLevel] = useState<PlaceLevel>('region')
+
+  const rows =
+    level === 'region'
+      ? o.topRegions.map(({ region, count }) => ({
+          key: region.id,
+          label: names.region(region),
+          hint: '',
+          count
+        }))
+      : o.topSettlements.map(({ settlement, region, count }) => ({
+          key: settlement.id,
+          label: names.settlement(settlement),
+          // Tells same-named settlements apart.
+          hint: region ? names.region(region) : '',
+          count
+        }))
+  const max = Math.max(1, ...rows.map((r) => r.count))
+
+  return (
+    <section className={cx(panel, 'flex flex-col p-6')}>
+      <div className="flex items-center gap-3">
+        <h2 className="text-[15px] font-extrabold">{t('overview.places.title')}</h2>
+        <div className="ml-auto flex gap-1 rounded-control bg-canvas p-1" role="group">
+          {(['region', 'settlement'] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={level === value}
+              className={cx(
+                'cursor-pointer rounded-[8px] border-0 px-2.5 py-1 text-xs font-bold',
+                level === value ? 'bg-white text-ink shadow-card' : 'bg-transparent text-ink-3'
+              )}
+              onClick={() => setLevel(value)}
+            >
+              {value === 'region'
+                ? t('overview.places.byRegion')
+                : t('overview.places.bySettlement')}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mt-5 flex flex-1 flex-col">
+        {rows.length === 0 ? (
+          <p className="flex flex-1 items-center justify-center text-[13px] text-ink-3">
+            {t('overview.places.empty')}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-3.5">
+            {rows.map(({ key, label, hint, count }) => (
+              <li key={key} className="grid grid-cols-[minmax(0,11rem)_1fr] items-center gap-3">
+                <span className="min-w-0" title={hint ? `${label}, ${hint}` : label}>
+                  <span className="block truncate text-[13px] font-semibold">{label}</span>
+                  {hint && <span className="block truncate text-[11.5px] text-ink-3">{hint}</span>}
+                </span>
+                <span className="flex items-center gap-2">
+                  <span
+                    className="h-2.5 rounded-[4px] bg-accent"
+                    style={{ width: `${(count / max) * 80}%` }}
+                  />
+                  <b className="text-[12.5px]">{count}</b>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  )
+}
+
 interface OverviewPageProps {
   cases: PersonCase[]
   onOpen: (code: string) => void
@@ -105,7 +189,6 @@ export function OverviewPage({
   const { t } = useTranslation()
   const o = useMemo(() => buildOverview(cases), [cases])
   const maxYear = Math.max(1, ...o.byYear.map((y) => y.count))
-  const maxPlace = Math.max(1, ...o.topPlaces.map((p) => p.count))
   // Values on every column only while they fit; otherwise the peak and the tooltip.
   const labelAllYears = o.byYear.length <= 10
 
@@ -359,33 +442,7 @@ export function OverviewPage({
             </div>
           )}
         </Card>
-        <Card title={t('overview.places.title')}>
-          {o.topPlaces.length === 0 ? (
-            <p className="flex flex-1 items-center justify-center text-[13px] text-ink-3">
-              {t('overview.places.empty')}
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-3.5">
-              {o.topPlaces.map(({ place, count }) => (
-                <li
-                  key={place}
-                  className="grid grid-cols-[minmax(0,7.5rem)_1fr] items-center gap-3"
-                >
-                  <span className="truncate text-[13px] font-semibold" title={place}>
-                    {place}
-                  </span>
-                  <span className="flex items-center gap-2">
-                    <span
-                      className="h-2.5 rounded-[4px] bg-accent"
-                      style={{ width: `${(count / maxPlace) * 80}%` }}
-                    />
-                    <b className="text-[12.5px]">{count}</b>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+        <PlacesCard overview={o} />
       </div>
     </>
   )

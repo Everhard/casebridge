@@ -10,6 +10,8 @@ import { SettingsPage } from './components/SettingsPage'
 import { Sidebar } from './components/Sidebar'
 import { StatsCards } from './components/StatsCards'
 import { btn, btnPrimary, cx } from './lib/ui'
+import type { CaseInput } from '../../shared/cases'
+import type { PlaceDirectory } from '../../shared/places'
 import type { Page, PersonCase } from './types'
 
 type Overlay = 'none' | 'drawer' | 'form' | 'confirmDelete'
@@ -18,6 +20,7 @@ function App(): React.JSX.Element {
   const { t } = useTranslation()
   const [page, setPage] = useState<Page>('overview')
   const [cases, setCases] = useState<PersonCase[]>([])
+  const [places, setPlaces] = useState<PlaceDirectory>({ regions: [], settlements: [] })
   const [overlay, setOverlay] = useState<Overlay>('none')
   const [openCode, setOpenCode] = useState<string | null>(null)
   // Case open in the form, or null when the form creates a new case.
@@ -43,6 +46,9 @@ function App(): React.JSX.Element {
     let cancelled = false
     window.api.cases.list().then((list) => {
       if (!cancelled) setCases(list)
+    })
+    window.api.places.list().then((directory) => {
+      if (!cancelled) setPlaces(directory)
     })
     return () => {
       cancelled = true
@@ -97,7 +103,7 @@ function App(): React.JSX.Element {
   const cancelForm = (): void => setOverlay(editing ? 'drawer' : 'none')
 
   /** Saves changes to the case being edited and returns to its card. */
-  const saveChanges = async (original: PersonCase, changed: PersonCase): Promise<boolean> => {
+  const saveChanges = async (original: PersonCase, changed: CaseInput): Promise<boolean> => {
     const result = await window.api.cases.update(original.code, changed)
     if (!result.ok) {
       showToast(
@@ -110,6 +116,8 @@ function App(): React.JSX.Element {
       return false
     }
     setCases((prev) => prev.map((p) => (p.code === original.code ? result.case : p)))
+    // The save may have added new regions or settlements.
+    setPlaces(await window.api.places.list())
     setOpenCode(result.case.code)
     setEditing(null)
     setOverlay('drawer')
@@ -118,7 +126,7 @@ function App(): React.JSX.Element {
   }
 
   /** Saves to the database; resolves to true when the form can be closed. */
-  const saveCase = async (person: PersonCase): Promise<boolean> => {
+  const saveCase = async (person: CaseInput): Promise<boolean> => {
     if (editing) return saveChanges(editing, person)
     const result = await window.api.cases.create(person)
     if (!result.ok) {
@@ -130,6 +138,7 @@ function App(): React.JSX.Element {
       return false
     }
     setCases((prev) => [result.case, ...prev])
+    setPlaces(await window.api.places.list())
     setFormKey((k) => k + 1)
     setOverlay('none')
     showToast(t('form.saved'))
@@ -204,6 +213,7 @@ function App(): React.JSX.Element {
         open={overlay === 'form'}
         initial={editing}
         existingCodes={cases.map((p) => p.code).filter((code) => code !== editing?.code)}
+        places={places}
         onCancel={cancelForm}
         onSave={saveCase}
         onError={showToast}

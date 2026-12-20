@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { currentLanguage, LOCALE } from '../i18n'
 import { ageFrom, formatDate } from '../lib/format'
+import { usePlaceNames } from '../lib/places'
 import { cx, panel } from '../lib/ui'
 import type { PersonCase, Sex, SortKey, StatusFilter, ViewMode } from '../types'
 import { Avatar, Freshness, StatusBadge } from './common'
@@ -35,7 +36,7 @@ const COLUMNS: {
   { id: 'updated', key: 'upd' }
 ]
 
-const SEARCH_FIELDS = ['code', 'ua', 'ru', 'lat', 'place', 'loc', 'contact'] as const
+const SEARCH_FIELDS = ['code', 'ua', 'ru', 'lat', 'placeOld', 'loc', 'contact'] as const
 
 interface CaseRegistryProps {
   cases: PersonCase[]
@@ -44,6 +45,9 @@ interface CaseRegistryProps {
 
 export function CaseRegistry({ cases, onOpen }: CaseRegistryProps): React.JSX.Element {
   const { t } = useTranslation()
+  const names = usePlaceNames()
+  // Shown in the place column; also what the column sorts by.
+  const placeText = (p: PersonCase): string => names.short(p.detPlace) || p.placeOld
   const ageText = (dob: string): string => {
     const age = ageFrom(dob)
     return age === null ? '—' : t('common.age', { age })
@@ -77,13 +81,17 @@ export function CaseRegistry({ cases, onOpen }: CaseRegistryProps): React.JSX.El
           (status === 'all' || p.status === status) &&
           (!sex || p.sex === sex) &&
           (!q ||
-            SEARCH_FIELDS.map((f) => p[f])
+            [...SEARCH_FIELDS.map((f) => p[f]), names.full(p.detPlace), names.full(p.locPlace)]
               .join(' ')
               .toLowerCase()
               .includes(q))
       )
-      .sort((a, b) => a[sortKey].localeCompare(b[sortKey], LOCALE[currentLanguage()]) * sortDir)
-  }, [cases, query, status, sex, sortKey, sortDir])
+      .sort((a, b) => {
+        const [x, y] = sortKey === 'place' ? [placeText(a), placeText(b)] : [a[sortKey], b[sortKey]]
+        return x.localeCompare(y, LOCALE[currentLanguage()]) * sortDir
+      })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- placeText depends only on names
+  }, [cases, query, status, sex, sortKey, sortDir, names])
 
   const toggleSort = (key: SortKey): void => {
     if (key === sortKey) {
@@ -201,7 +209,7 @@ export function CaseRegistry({ cases, onOpen }: CaseRegistryProps): React.JSX.El
                     </div>
                   </td>
                   <td>{formatDate(p.date)}</td>
-                  <td>{p.place || '—'}</td>
+                  <td>{placeText(p) || '—'}</td>
                   <td
                     className={cx(
                       hideSm,
@@ -250,7 +258,7 @@ export function CaseRegistry({ cases, onOpen }: CaseRegistryProps): React.JSX.El
                 <dt>{t('card.detention')}</dt>
                 <dd>{formatDate(p.date)}</dd>
                 <dt>{t('card.place')}</dt>
-                <dd>{p.place || '—'}</dd>
+                <dd>{placeText(p) || '—'}</dd>
                 <dt>{t('card.contact')}</dt>
                 <dd>{t(`relation.${p.rel}`)}</dd>
               </dl>

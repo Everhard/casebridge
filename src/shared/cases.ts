@@ -1,3 +1,5 @@
+import type { CasePlace, PlaceInput } from './places'
+
 export const CASE_STATUSES = ['held', 'missing', 'check', 'free'] as const
 export type CaseStatus = (typeof CASE_STATUSES)[number]
 
@@ -33,12 +35,19 @@ export interface PersonCase {
   profBefore: string
   /** Date of detention / disappearance; empty when unknown */
   date: string
-  /** Settlement; empty when unknown */
-  place: string
+  /** Where the person was detained or went missing */
+  detPlace: CasePlace
+  /**
+   * Settlement typed as free text before places became a directory (version 0.2 and
+   * earlier). Cleared once a settlement is chosen from the directory.
+   */
+  placeOld: string
   /** Circumstances of detention / disappearance */
   circ: string
-  /** Probable place of detention */
+  /** Probable place of detention: the facility, e.g. «СІЗО-2» */
   loc: string
+  /** Where that facility is */
+  locPlace: CasePlace
   locAsOf: string
   locSrc: string
   court: string
@@ -62,6 +71,12 @@ export interface PersonCase {
   /** Date the data was last updated */
   upd: string
   notes: string
+}
+
+/** A case as the form sends it: places may name entries to add to the directory. */
+export type CaseInput = Omit<PersonCase, 'detPlace' | 'locPlace'> & {
+  detPlace: PlaceInput
+  locPlace: PlaceInput
 }
 
 /** Fields that must not be empty. */

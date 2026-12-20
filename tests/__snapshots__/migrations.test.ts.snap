@@ -3,18 +3,53 @@
 exports[`fresh database > has the expected schema (update the snapshot only on purpose) 1`] = `
 [
   {
+    "name": "cases_detention_region",
+    "sql": "CREATE INDEX cases_detention_region ON cases (detention_region_id)",
+    "type": "index",
+  },
+  {
+    "name": "cases_detention_settlement",
+    "sql": "CREATE INDEX cases_detention_settlement ON cases (detention_settlement_id)",
+    "type": "index",
+  },
+  {
+    "name": "cases_location_region",
+    "sql": "CREATE INDEX cases_location_region ON cases (location_region_id)",
+    "type": "index",
+  },
+  {
+    "name": "cases_location_settlement",
+    "sql": "CREATE INDEX cases_location_settlement ON cases (location_settlement_id)",
+    "type": "index",
+  },
+  {
     "name": "cases_status",
     "sql": "CREATE INDEX cases_status ON cases (status)",
     "type": "index",
   },
   {
+    "name": "settlements_region",
+    "sql": "CREATE INDEX settlements_region ON settlements (region_id)",
+    "type": "index",
+  },
+  {
     "name": "cases",
-    "sql": "CREATE TABLE "cases" ( id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, name_ua TEXT NOT NULL, name_ru TEXT NOT NULL DEFAULT '', name_lat TEXT NOT NULL DEFAULT '', birth_date TEXT NOT NULL, sex TEXT NOT NULL CHECK (sex IN ('male', 'female')), profession_before TEXT NOT NULL DEFAULT '', citizenship TEXT NOT NULL DEFAULT '', citizenship2 TEXT NOT NULL DEFAULT '', health TEXT NOT NULL DEFAULT '', detention_date TEXT NOT NULL DEFAULT '', place TEXT NOT NULL DEFAULT '', circumstances TEXT NOT NULL DEFAULT '', location TEXT NOT NULL DEFAULT '', location_as_of TEXT NOT NULL DEFAULT '', location_source TEXT NOT NULL DEFAULT '', status TEXT NOT NULL CHECK (status IN ('held', 'missing', 'check', 'free')), criminal_case TEXT NOT NULL CHECK (criminal_case IN ('yes', 'no', 'unknown')), court TEXT NOT NULL DEFAULT '', organisations TEXT NOT NULL DEFAULT '', contact_name TEXT NOT NULL DEFAULT '', contact_relation TEXT NOT NULL CHECK ( contact_relation IN ('mother', 'father', 'wife', 'husband', 'son', 'daughter', 'sibling', 'other') ), contact_phone TEXT NOT NULL DEFAULT '', release_date TEXT NOT NULL DEFAULT '', release_circumstances TEXT NOT NULL DEFAULT '', has_captivity_doc INTEGER NOT NULL DEFAULT 0 CHECK (has_captivity_doc IN (0, 1)), has_consent_doc INTEGER NOT NULL DEFAULT 0 CHECK (has_consent_doc IN (0, 1)), data_updated_on TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) ) STRICT",
+    "sql": "CREATE TABLE "cases" ( id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, name_ua TEXT NOT NULL, name_ru TEXT NOT NULL DEFAULT '', name_lat TEXT NOT NULL DEFAULT '', birth_date TEXT NOT NULL, sex TEXT NOT NULL CHECK (sex IN ('male', 'female')), profession_before TEXT NOT NULL DEFAULT '', citizenship TEXT NOT NULL DEFAULT '', citizenship2 TEXT NOT NULL DEFAULT '', health TEXT NOT NULL DEFAULT '', detention_date TEXT NOT NULL DEFAULT '', place TEXT NOT NULL DEFAULT '', circumstances TEXT NOT NULL DEFAULT '', location TEXT NOT NULL DEFAULT '', location_as_of TEXT NOT NULL DEFAULT '', location_source TEXT NOT NULL DEFAULT '', status TEXT NOT NULL CHECK (status IN ('held', 'missing', 'check', 'free')), criminal_case TEXT NOT NULL CHECK (criminal_case IN ('yes', 'no', 'unknown')), court TEXT NOT NULL DEFAULT '', organisations TEXT NOT NULL DEFAULT '', contact_name TEXT NOT NULL DEFAULT '', contact_relation TEXT NOT NULL CHECK ( contact_relation IN ('mother', 'father', 'wife', 'husband', 'son', 'daughter', 'sibling', 'other') ), contact_phone TEXT NOT NULL DEFAULT '', release_date TEXT NOT NULL DEFAULT '', release_circumstances TEXT NOT NULL DEFAULT '', has_captivity_doc INTEGER NOT NULL DEFAULT 0 CHECK (has_captivity_doc IN (0, 1)), has_consent_doc INTEGER NOT NULL DEFAULT 0 CHECK (has_consent_doc IN (0, 1)), data_updated_on TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) , detention_country TEXT NOT NULL DEFAULT '', detention_region_id INTEGER REFERENCES regions (id) ON DELETE RESTRICT, detention_settlement_id INTEGER REFERENCES settlements (id) ON DELETE RESTRICT, location_country TEXT NOT NULL DEFAULT '', location_region_id INTEGER REFERENCES regions (id) ON DELETE RESTRICT, location_settlement_id INTEGER REFERENCES settlements (id) ON DELETE RESTRICT) STRICT",
+    "type": "table",
+  },
+  {
+    "name": "regions",
+    "sql": "CREATE TABLE regions ( id INTEGER PRIMARY KEY, country TEXT NOT NULL CHECK (length(country) = 2), code TEXT UNIQUE, name TEXT NOT NULL, name_key TEXT NOT NULL, UNIQUE (country, name_key) ) STRICT",
     "type": "table",
   },
   {
     "name": "settings",
     "sql": "CREATE TABLE settings ( key TEXT PRIMARY KEY, value TEXT NOT NULL ) STRICT",
+    "type": "table",
+  },
+  {
+    "name": "settlements",
+    "sql": "CREATE TABLE settlements ( id INTEGER PRIMARY KEY, region_id INTEGER NOT NULL REFERENCES regions (id) ON DELETE RESTRICT, name TEXT NOT NULL, name_key TEXT NOT NULL, kind TEXT NOT NULL DEFAULT '' CHECK (kind IN ('', 'city', 'town', 'village')), UNIQUE (region_id, name_key) ) STRICT",
     "type": "table",
   },
 ]
