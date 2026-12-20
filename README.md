@@ -1,98 +1,125 @@
+<div align="center">
+
+<img src="resources/icon.png" alt="CaseBridge logo" width="112" />
+
 # CaseBridge
 
-Desktop application built with Electron + React + TypeScript (electron-vite).
+**A registry of unlawfully detained and missing persons.**<br />
+Keep every case, document and contact in one place, and see at a glance which cases need attention.
 
-## Requirements
+[![Latest release](https://img.shields.io/github/v/release/Everhard/casebridge?label=latest%20version&color=2f6bff)](https://github.com/Everhard/casebridge/releases/latest)
+[![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-0b1426)](https://github.com/Everhard/casebridge/releases/latest)
 
-- Node.js 24+
-- npm 11+
+### [⬇ Download the latest version](https://github.com/Everhard/casebridge/releases/latest)
+
+</div>
+
+<br />
+
+![CaseBridge overview page](docs/images/overview.png)
+
+## Features
+
+- **Overview.** The home page shows how many people are held, missing, under review or
+  released, which documents are on file and how fresh the data is.
+- **Needs attention.** Open cases with missing documents, cases under review and cases
+  that have not been updated for a long time are listed first, so nothing is forgotten.
+- **Registry.** Search by name in any spelling (Ukrainian, Russian or Latin), by case
+  code, settlement or place of detention. Filter by status and sort by any column.
+- **Case card.** Personal details, circumstances of detention, place of detention,
+  criminal proceedings, release, contact person and notes, all on one card.
+  Cases can be edited and deleted.
+- **Documents.** See which cases have a Coordination HQ extract and a data processing
+  consent.
+- **Two languages.** English and Ukrainian, switched at any time in **Settings**.
+- **Your data stays with you.** The registry is stored on your computer. CaseBridge does
+  not send it anywhere.
+- **Automatic updates** on Windows and Linux.
+
+## Download and install
+
+Open the [latest release](https://github.com/Everhard/casebridge/releases/latest) and
+download the file for your system from the **Download** table:
+
+| System                          | File                                 |
+| ------------------------------- | ------------------------------------ |
+| Windows 10 and 11               | `CaseBridge-…-Windows-Setup.exe`     |
+| macOS (Intel and Apple Silicon) | `CaseBridge-…-macOS.dmg`             |
+| Linux (any distribution)        | `CaseBridge-…-Linux-x86_64.AppImage` |
+| Ubuntu / Debian                 | `CaseBridge-…-Linux-amd64.deb`       |
+
+<details>
+<summary><b>Windows</b></summary>
+
+Run the installer. It installs CaseBridge for your user and adds shortcuts to the Start
+menu and the desktop.
+
+The installer is not code-signed yet, so Windows may show a blue **Windows protected your
+PC** window. Click **More info**, then **Run anyway**.
+
+</details>
+
+<details>
+<summary><b>macOS</b></summary>
+
+Open the `.dmg` file and drag **CaseBridge** to **Applications**.
+
+The app is not signed by Apple yet, so macOS blocks it on first launch. Right-click
+CaseBridge in **Applications** and choose **Open**, then **Open** again. If macOS says the
+app is damaged, run this in Terminal once:
+
+```bash
+xattr -cr /Applications/CaseBridge.app
+```
+
+</details>
+
+<details>
+<summary><b>Linux</b></summary>
+
+**AppImage** works on any distribution. Make the file executable and run it:
+
+```bash
+chmod +x CaseBridge-*-Linux-x86_64.AppImage
+./CaseBridge-*-Linux-x86_64.AppImage
+```
+
+**Ubuntu / Debian:** install the `.deb` package:
+
+```bash
+sudo apt install ./CaseBridge-*-Linux-amd64.deb
+```
+
+</details>
+
+## Updates
+
+On **Windows** and **Linux** CaseBridge checks for a new version by itself and downloads it
+in the background. When it is ready, a **Restart and update** button appears at the bottom
+of the sidebar. If you do not press it, the update is installed the next time you close
+the app.
+
+On **macOS** updates are not automatic yet: download the new version from the
+[latest release](https://github.com/Everhard/casebridge/releases/latest) and replace the
+app in **Applications**. Your data is kept.
+
+## Where your data is stored
+
+All cases are kept in one file, `casebridge.db`:
+
+| System  | Folder                                      |
+| ------- | ------------------------------------------- |
+| Windows | `%APPDATA%\CaseBridge\`                     |
+| macOS   | `~/Library/Application Support/CaseBridge/` |
+| Linux   | `~/.config/CaseBridge/`                     |
+
+Before an update changes the format of this file, CaseBridge saves a backup copy next to
+it (`casebridge.backup-….db`). To move the registry to another computer, copy
+`casebridge.db` into the same folder there while CaseBridge is closed.
+
+Deleting a case cannot be undone, so back up this file from time to time.
 
 ## Development
 
-```bash
-npm install
-npm run dev
-```
-
-## Checks
-
-```bash
-npm run typecheck
-npm run lint
-npm run format
-```
-
-## Build
-
-```bash
-npm run build         # build into out/
-npm run build:linux   # AppImage + deb in dist/
-npm run build:win     # NSIS installer
-npm run build:mac     # dmg
-```
-
-## Tests
-
-```bash
-npm test            # single run
-npm run test:watch  # watch mode
-```
-
-## Database and migrations
-
-Data is stored in the SQLite file `casebridge.db` in the per-user application data
-directory:
-
-- Linux: `~/.config/CaseBridge/`
-- Windows: `%APPDATA%\CaseBridge\`
-- macOS: `~/Library/Application Support/CaseBridge/`
-
-In development mode (`npm run dev`) the project's `data/casebridge.db` is used instead.
-Backups are written next to the database. The schema is updated automatically when
-a new version starts:
-
-1. The application compares the schema version in the file (`PRAGMA user_version`) with
-   the number of migrations.
-2. If the database is newer than the application knows about, it refuses to start and asks
-   the user to update.
-3. Before migrating, a backup `casebridge.backup-v<N>-<time>.db` is created next to the
-   database (the 5 most recent are kept).
-4. Each migration runs in its own transaction; on failure the database stays at the
-   previous version and the user is shown the path to the backup.
-
-### Changing the database schema
-
-1. Add a file `src/main/db/migrations/NNNN_description.sql` with the next number
-   (or a `.ts` file exporting `up(db)` for data migrations that need code).
-2. **Do not modify or delete** migrations that have already shipped in a release.
-3. Do not write `BEGIN`/`COMMIT` in a migration: the application opens the transaction.
-4. If a table has to be rebuilt (changing a column type or constraints), put
-   `-- foreign_keys: off` on the first line of the SQL file.
-5. Update the schema snapshot: `npx vitest run -u`, review the changes in
-   `tests/__snapshots__/` and commit them.
-6. Before a release, add `tests/fixtures/vN.sql` for the new schema version
-   (see `tests/fixtures/README.md`).
-
-## Releasing
-
-Users get new versions through the built-in updater: the app checks GitHub Releases
-shortly after start and every 4 hours, downloads a newer version in the background and
-offers a **Restart and update** button at the bottom of the sidebar. An update that was
-not installed this way is installed when the app is closed. Auto-update works for the
-Windows installer, the AppImage and the deb package.
-
-To publish a version:
-
-1. `npm version patch` (or `minor` / `major`): updates the version and creates a `vX.Y.Z`
-   commit and tag.
-2. `git push --follow-tags`: the **Release** workflow (`.github/workflows/release.yml`)
-   builds Windows and Linux packages and uploads them to a draft GitHub release.
-3. On GitHub, open the draft release, fill in **What's new** and press **Publish**.
-   Only published releases are offered to users. The title and the download table
-   (from `.github/release-notes.md`) are added by the workflow.
-
-The macOS build (one universal `.dmg` for Intel and Apple Silicon) is not signed by
-Apple, so it does not auto-update: macOS users download new versions manually.
-
-Windows builds are not code-signed, so on first install Windows SmartScreen shows a
-warning ("More info" → "Run anyway"). It does not affect updates.
+Building from source, tests, database migrations and releases are described in
+[docs/development.md](docs/development.md).
