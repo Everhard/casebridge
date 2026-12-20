@@ -100,7 +100,7 @@ export function Sidebar({
                   key={label}
                   type="button"
                   className={cx(
-                    'flex w-full cursor-pointer items-center gap-3 rounded-[10px] border-0 px-3 py-2.5 text-left text-[13.5px] font-semibold transition hover:bg-side-2 hover:text-white [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:opacity-90',
+                    'flex w-full cursor-pointer items-center gap-3 rounded-control border-0 px-3 py-2.5 text-left text-[13.5px] font-semibold transition hover:bg-side-2 hover:text-white [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:opacity-90',
                     active
                       ? 'bg-linear-90 from-accent/25 to-accent/5 text-white shadow-[inset_3px_0_0_var(--color-accent)]'
                       : 'bg-transparent text-side-ink'

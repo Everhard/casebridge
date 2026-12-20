@@ -10,7 +10,6 @@ const sample: PersonCase = {
   lat: 'Testovyi Ivan',
   dob: '1990-01-01',
   sex: 'male',
-  prof: '',
   profBefore: '',
   date: '2022-03-01',
   place: 'Test',
@@ -51,11 +50,20 @@ describe('cases', () => {
     db.close()
   })
 
+  it('accepts a case without detention date, settlement and contact name', () => {
+    const { db } = openDatabase(':memory:')
+    const partial = { ...sample, date: '', place: '', contact: '' }
+    expect(createCase(db, partial)).toEqual({ ok: true, case: partial })
+    expect(listCases(db)).toEqual([partial])
+    db.close()
+  })
+
   it('validates untrusted input', () => {
     expect(validateCase(null)).toEqual({ ok: false, field: '' })
     expect(validateCase({ ...sample, code: '  ' })).toEqual({ ok: false, field: 'code' })
     expect(validateCase({ ...sample, sex: 'other' })).toEqual({ ok: false, field: 'sex' })
     expect(validateCase({ ...sample, dob: '01.01.1990' })).toEqual({ ok: false, field: 'dob' })
+    expect(validateCase({ ...sample, dob: '' })).toEqual({ ok: false, field: 'dob' })
     expect(validateCase({ ...sample, docPD: 'yes' })).toEqual({ ok: false, field: 'docPD' })
     expect(validateCase({ ...sample, ua: '  Тест  ' })).toMatchObject({
       ok: true,

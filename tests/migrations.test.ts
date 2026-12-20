@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DatabaseTooNewError, MigrationError, openDatabase } from '../src/main/db'
 import { getSchemaVersion, migrate, pruneBackups } from '../src/main/db/migrate'
 import { loadMigrations, validateMigrations, type Migration } from '../src/main/db/migrations'
+import { listCases } from '../src/main/db/cases'
 import { dumpSchema, tempDir } from './helpers'
 
 const migrations = loadMigrations()
@@ -98,6 +99,30 @@ describe('upgrading released databases', () => {
       }
     })
   }
+})
+
+describe('version 3: optional detention fields, no profession', () => {
+  it('keeps cases from a 0.1.0 database and drops only the profession', () => {
+    const file = join(dir, 'casebridge.db')
+    const old = new DatabaseSync(file)
+    old.exec(readFileSync(join(__dirname, 'fixtures', 'v2.sql'), 'utf8'))
+    const before = old.prepare('SELECT * FROM cases').all() as Record<string, unknown>[]
+    old.close()
+
+    const { db } = openDatabase(file)
+    const after = db.prepare('SELECT * FROM cases').all() as Record<string, unknown>[]
+    const { profession, ...kept } = before[0]
+    expect(profession).toBe('Водій')
+    expect(after).toEqual([kept])
+    expect(listCases(db)[0]).toMatchObject({
+      code: 'CB-2026-0001',
+      profBefore: 'Механік',
+      date: '2022-03-10',
+      place: 'Гостомель',
+      contact: 'Петренко Ольга'
+    })
+    db.close()
+  })
 })
 
 describe('safety', () => {

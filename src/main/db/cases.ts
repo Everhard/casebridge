@@ -17,7 +17,6 @@ const COLUMNS = {
   lat: 'name_lat',
   dob: 'birth_date',
   sex: 'sex',
-  prof: 'profession',
   profBefore: 'profession_before',
   cit: 'citizenship',
   cit2: 'citizenship2',

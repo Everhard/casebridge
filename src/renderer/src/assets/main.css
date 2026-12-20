@@ -29,7 +29,10 @@
   --color-iris-soft: #efebff;
   --color-mist: #eef0f4;
 
+  /* Windows, cards, pop-ups. */
   --radius-card: 14px;
+  /* Buttons, inputs and blocks inside windows. */
+  --radius-control: 11px;
   --shadow-card: 0 1px 2px rgb(15 26 46 / 0.04), 0 8px 24px rgb(15 26 46 / 0.06);
 }
 

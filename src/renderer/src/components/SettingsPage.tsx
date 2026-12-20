@@ -55,7 +55,7 @@ export function SettingsPage({ onToast }: SettingsPageProps): React.JSX.Element 
                   disabled={saving}
                   onClick={() => void choose(value)}
                   className={cx(
-                    'flex cursor-pointer items-center gap-3 rounded-[12px] border px-4 py-3.5 text-left transition disabled:cursor-default',
+                    'flex cursor-pointer items-center gap-3 rounded-control border px-4 py-3.5 text-left transition disabled:cursor-default',
                     selected
                       ? 'border-accent bg-accent-soft shadow-[inset_0_0_0_1px_var(--color-accent)]'
                       : 'border-line bg-white hover:border-[#cfd5e0]'
@@ -72,7 +72,7 @@ export function SettingsPage({ onToast }: SettingsPageProps): React.JSX.Element 
           </div>
 
           {needsRestart && (
-            <div className="mt-4 flex items-center gap-4 rounded-[12px] bg-[#f5f7fb] px-4 py-3 text-[13px] text-ink-3">
+            <div className="mt-4 flex items-center gap-4 rounded-control bg-[#f5f7fb] px-4 py-3 text-[13px] text-ink-3">
               <span>{t('settings.language.restartHint')}</span>
               {/* The dev server stops with Electron, so it cannot relaunch itself. */}
               {!import.meta.env.DEV && (

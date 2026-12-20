@@ -138,7 +138,7 @@ function App(): React.JSX.Element {
       <div
         role="status"
         className={cx(
-          'fixed bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2.5 rounded-xl bg-ink px-[18px] py-3 font-semibold text-white transition duration-300',
+          'fixed bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2.5 rounded-card bg-ink px-[18px] py-3 font-semibold text-white transition duration-300',
           toast ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0'
         )}
       >

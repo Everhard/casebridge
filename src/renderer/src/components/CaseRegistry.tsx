@@ -99,7 +99,7 @@ export function CaseRegistry({ cases, onOpen }: CaseRegistryProps): React.JSX.El
   return (
     <div className={panel}>
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-[18px] py-4">
-        <label className="flex min-w-[260px] flex-1 items-center gap-2.5 rounded-[11px] border border-transparent bg-canvas px-3.5 transition focus-within:border-accent focus-within:bg-white focus-within:ring-4 focus-within:ring-accent-soft">
+        <label className="flex min-w-[260px] flex-1 items-center gap-2.5 rounded-control border border-transparent bg-canvas px-3.5 transition focus-within:border-accent focus-within:bg-white focus-within:ring-4 focus-within:ring-accent-soft">
           <IconSearch className="size-[17px] shrink-0 text-ink-3" />
           <input
             ref={searchRef}
@@ -118,7 +118,7 @@ export function CaseRegistry({ cases, onOpen }: CaseRegistryProps): React.JSX.El
               key={chip.value}
               type="button"
               className={cx(
-                'flex cursor-pointer items-center gap-[7px] rounded-full border px-[13px] py-[7px] text-[12.5px] font-bold',
+                'flex cursor-pointer items-center gap-[7px] rounded-control border px-[13px] py-[7px] text-[12.5px] font-bold',
                 status === chip.value
                   ? 'border-ink bg-ink text-white'
                   : 'border-line bg-white text-ink-2'
@@ -131,7 +131,7 @@ export function CaseRegistry({ cases, onOpen }: CaseRegistryProps): React.JSX.El
           ))}
         </div>
         <select
-          className="cursor-pointer rounded-[11px] border border-line bg-white px-3 py-[9px] text-[13px] font-semibold"
+          className="cursor-pointer rounded-control border border-line bg-white px-3 py-[9px] text-[13px] font-semibold"
           value={sex}
           onChange={(e) => setSex(e.target.value as Sex | '')}
         >
@@ -139,7 +139,7 @@ export function CaseRegistry({ cases, onOpen }: CaseRegistryProps): React.JSX.El
           <option value="male">{t('sex.male')}</option>
           <option value="female">{t('sex.female')}</option>
         </select>
-        <div className="flex rounded-[10px] bg-canvas p-[3px]">
+        <div className="flex rounded-control bg-canvas p-[3px]">
           {VIEWS.map(({ value, title, icon: ViewIcon }) => (
             <button
               key={value}
@@ -201,7 +201,7 @@ export function CaseRegistry({ cases, onOpen }: CaseRegistryProps): React.JSX.El
                     </div>
                   </td>
                   <td>{formatDate(p.date)}</td>
-                  <td>{p.place}</td>
+                  <td>{p.place || '—'}</td>
                   <td
                     className={cx(
                       hideSm,
@@ -250,7 +250,7 @@ export function CaseRegistry({ cases, onOpen }: CaseRegistryProps): React.JSX.El
                 <dt>{t('card.detention')}</dt>
                 <dd>{formatDate(p.date)}</dd>
                 <dt>{t('card.place')}</dt>
-                <dd>{p.place}</dd>
+                <dd>{p.place || '—'}</dd>
                 <dt>{t('card.contact')}</dt>
                 <dd>{t(`relation.${p.rel}`)}</dd>
               </dl>

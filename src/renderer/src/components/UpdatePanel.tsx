@@ -10,14 +10,14 @@ export function UpdatePanel(): React.JSX.Element | null {
 
   if (status.kind === 'ready') {
     return (
-      <div className="mt-auto rounded-xl border border-accent/40 bg-accent/15 p-3.5 text-[12.5px]">
+      <div className="mt-auto rounded-card border border-accent/40 bg-accent/15 p-3.5 text-[12.5px]">
         <div className="font-bold text-white">{t('updates.readyTitle')}</div>
         <div className="mt-1 leading-snug text-side-ink">
           {t('updates.readyText', { version: status.version })}
         </div>
         <button
           type="button"
-          className="mt-3 w-full cursor-pointer rounded-[10px] border-0 bg-accent px-3 py-2 text-[13px] font-semibold text-white transition hover:bg-accent-hover"
+          className="mt-3 w-full cursor-pointer rounded-control border-0 bg-accent px-3 py-2 text-[13px] font-semibold text-white transition hover:bg-accent-hover"
           onClick={() => window.api.updates.install()}
         >
           {t('updates.install')}

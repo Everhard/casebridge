@@ -73,7 +73,7 @@ function Section({
 function DocRow({ name, ok, sub }: { name: string; ok: boolean; sub: string }): React.JSX.Element {
   const { t } = useTranslation()
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-3">
+    <div className="flex items-center gap-3 rounded-control border border-line px-3.5 py-3">
       <div className="grid size-[38px] place-items-center rounded-[10px] bg-danger-soft text-[10.5px] font-extrabold text-danger">
         PDF
       </div>
@@ -106,7 +106,6 @@ function CardTab({ p }: { p: PersonCase }): React.JSX.Element {
           <Field label={t('fields.sex')} value={t(`sex.${p.sex}`)} />
           <Field label={t('fields.citizenship')} value={p.cit} />
           {p.cit2 && <Field label={t('fields.citizenship2')} value={p.cit2} />}
-          <Field label={t('fields.profession')} value={p.prof} />
           <Field label={t('fields.professionBefore')} value={p.profBefore} />
           <Field label={t('fields.health')} value={p.health} full />
         </Fields>
@@ -180,7 +179,7 @@ function HistoryTab({ p }: { p: PersonCase }): React.JSX.Element {
       }),
       date: p.date
     }
-  ]
+  ].filter((e) => e.date !== '')
   return (
     <Section title={t('drawer.tabs.history')} icon="✎" tone="bg-mist">
       {p.notes && <p className="mb-4 text-ink-2">{p.notes}</p>}

@@ -30,11 +30,10 @@ export interface PersonCase {
   lat: string
   dob: string
   sex: Sex
-  prof: string
   profBefore: string
-  /** Date of detention / disappearance */
+  /** Date of detention / disappearance; empty when unknown */
   date: string
-  /** Settlement */
+  /** Settlement; empty when unknown */
   place: string
   /** Circumstances of detention / disappearance */
   circ: string
@@ -50,6 +49,7 @@ export interface PersonCase {
   /** Second citizenship */
   cit2: string
   health: string
+  /** Contact person's full name; may be empty */
   contact: string
   rel: Relation
   phone: string
@@ -65,7 +65,7 @@ export interface PersonCase {
 }
 
 /** Fields that must not be empty. */
-export const REQUIRED_CASE_FIELDS = ['code', 'ua', 'dob', 'date', 'place', 'contact'] as const
+export const REQUIRED_CASE_FIELDS = ['code', 'ua', 'dob'] as const
 
 export type CreateCaseResult =
   | { ok: true; case: PersonCase }

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Translation } from '../i18n/locales/en'
-import { ageFrom, todayIso } from '../lib/format'
+import { todayIso } from '../lib/format'
 import { btn, btnPrimary, closeBtn, cx, formControl } from '../lib/ui'
 import {
   RELATIONS,
@@ -21,10 +21,7 @@ type FieldKey = keyof Translation['fields']
 const REQUIRED: { name: string; field: FieldKey; step: number }[] = [
   { name: 'code', field: 'code', step: 0 },
   { name: 'dob', field: 'dob', step: 0 },
-  { name: 'ua', field: 'nameUa', step: 0 },
-  { name: 'date', field: 'detentionDate', step: 1 },
-  { name: 'place', field: 'place', step: 1 },
-  { name: 'contact', field: 'contactFullName', step: 3 }
+  { name: 'ua', field: 'nameUa', step: 0 }
 ]
 
 const STATUSES: CaseStatus[] = ['held', 'missing', 'check', 'free']
@@ -65,7 +62,7 @@ function FileDrop({
 }): React.JSX.Element {
   const [fileName, setFileName] = useState('')
   return (
-    <label className="block cursor-pointer rounded-xl border-2 border-dashed border-[#cfd7e6] bg-[#fbfcfd] p-5 text-center text-[12.5px] text-ink-3 transition hover:border-accent [&_b]:text-accent">
+    <label className="block cursor-pointer rounded-control border-2 border-dashed border-[#cfd7e6] bg-[#fbfcfd] p-5 text-center text-[12.5px] text-ink-3 transition hover:border-accent [&_b]:text-accent">
       <input
         type="file"
         name={name}
@@ -108,8 +105,6 @@ export function NewCaseModal({
 }: NewCaseModalProps): React.JSX.Element {
   const { t } = useTranslation()
   const [step, setStep] = useState(0)
-  const [dob, setDob] = useState('')
-  const age = ageFrom(dob)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
     e.preventDefault()
@@ -135,7 +130,6 @@ export function NewCaseModal({
       lat: str('lat'),
       dob: str('dob'),
       sex: str('sex') as Sex,
-      prof: str('prof'),
       profBefore: str('profBefore'),
       date: str('date'),
       place: str('place'),
@@ -172,7 +166,7 @@ export function NewCaseModal({
     >
       <form
         className={cx(
-          'flex max-h-[90vh] w-[min(880px,94vw)] flex-col rounded-[20px] bg-white shadow-[0_30px_80px_rgb(0_0_0/0.3)] transition-transform duration-200',
+          'flex max-h-[90vh] w-[min(880px,94vw)] flex-col rounded-card bg-white shadow-[0_30px_80px_rgb(0_0_0/0.3)] transition-transform duration-200',
           open ? 'pointer-events-auto scale-100' : 'scale-[0.97]'
         )}
         onSubmit={handleSubmit}
@@ -199,7 +193,7 @@ export function NewCaseModal({
               key={stepKey}
               type="button"
               className={cx(
-                'cursor-pointer rounded-full border-0 px-[13px] py-[7px] text-xs font-bold whitespace-nowrap',
+                'cursor-pointer rounded-control border-0 px-3.5 py-2.5 text-xs font-bold whitespace-nowrap',
                 step === i ? 'bg-accent text-white' : 'bg-canvas text-ink-2'
               )}
               onClick={() => setStep(i)}
@@ -219,13 +213,7 @@ export function NewCaseModal({
               />
             </In>
             <In label={`${t('fields.dob')} *`}>
-              <input
-                className={formControl}
-                name="dob"
-                type="date"
-                value={dob}
-                onChange={(e) => setDob(e.target.value)}
-              />
+              <input className={formControl} name="dob" type="date" />
             </In>
             <In label={`${t('fields.nameUa')} *`} full>
               <input
@@ -245,18 +233,6 @@ export function NewCaseModal({
                 <option value="male">{t('sex.male')}</option>
                 <option value="female">{t('sex.female')}</option>
               </select>
-            </In>
-            <In label={t('fields.age')}>
-              <input
-                className={formControl}
-                readOnly
-                value={age ?? ''}
-                placeholder={t('form.placeholders.age')}
-                tabIndex={-1}
-              />
-            </In>
-            <In label={t('fields.profession')}>
-              <input className={formControl} name="prof" />
             </In>
             <In label={t('fields.professionBefore')}>
               <input className={formControl} name="profBefore" />
@@ -285,10 +261,10 @@ export function NewCaseModal({
           </div>
 
           <div className={stepPanel(step, 1)}>
-            <In label={`${t('fields.detentionDate')} *`}>
+            <In label={t('fields.detentionDate')}>
               <input className={formControl} name="date" type="date" />
             </In>
-            <In label={`${t('fields.place')} *`}>
+            <In label={t('fields.place')}>
               <input className={formControl} name="place" />
             </In>
             <In label={t('fields.circumstances')} full>
@@ -331,7 +307,7 @@ export function NewCaseModal({
           </div>
 
           <div className={stepPanel(step, 3)}>
-            <In label={`${t('fields.contactFullName')} *`} full>
+            <In label={t('fields.contactFullName')} full>
               <input className={formControl} name="contact" />
             </In>
             <In label={t('fields.relation')}>

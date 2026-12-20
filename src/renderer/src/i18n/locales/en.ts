@@ -41,7 +41,7 @@ const en = {
     missing: 'Missing under special circumstances'
   },
   filters: {
-    search: 'Search by name (UA / RU / Latin), code, settlement, place of detention…',
+    search: 'Search by name, code, settlement, place of detention…',
     all: 'All',
     held: 'Held',
     missing: 'Missing',
@@ -104,7 +104,6 @@ const en = {
     sex: 'Sex',
     citizenship: 'Citizenship',
     citizenship2: 'Second citizenship (if any)',
-    profession: 'Profession',
     professionBefore: 'Profession before captivity',
     health: 'Health condition',
     photo: 'Photo',
@@ -169,7 +168,6 @@ const en = {
     placeholders: {
       code: 'CB-2026-0000',
       nameUa: 'Surname Name Patronymic',
-      age: 'Calculated automatically',
       citizenship: 'Ukraine',
       org: 'ICRC — date, response…',
       phone: '+380'
