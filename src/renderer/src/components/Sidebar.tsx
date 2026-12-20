@@ -46,7 +46,7 @@ export function Sidebar({
     {
       label: t('nav.work'),
       items: [
-        { label: t('nav.overview'), icon: IconOverview },
+        { label: t('nav.overview'), icon: IconOverview, page: 'overview' },
         { label: t('nav.registry'), icon: IconPeople, count: caseCount, page: 'registry' },
         { label: t('nav.newCase'), icon: IconPlus, onClick: onNewCase },
         { label: t('nav.contacts'), icon: IconPhone }

@@ -5,6 +5,7 @@ import { CaseFormModal } from './components/CaseFormModal'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { CaseRegistry } from './components/CaseRegistry'
 import { IconDownload, IconPlus } from './components/Icons'
+import { OverviewPage } from './components/OverviewPage'
 import { SettingsPage } from './components/SettingsPage'
 import { Sidebar } from './components/Sidebar'
 import { StatsCards } from './components/StatsCards'
@@ -15,7 +16,7 @@ type Overlay = 'none' | 'drawer' | 'form' | 'confirmDelete'
 
 function App(): React.JSX.Element {
   const { t } = useTranslation()
-  const [page, setPage] = useState<Page>('registry')
+  const [page, setPage] = useState<Page>('overview')
   const [cases, setCases] = useState<PersonCase[]>([])
   const [overlay, setOverlay] = useState<Overlay>('none')
   const [openCode, setOpenCode] = useState<string | null>(null)
@@ -146,7 +147,14 @@ function App(): React.JSX.Element {
       />
 
       <main className="min-w-0 flex-1 px-[34px] pt-[26px] pb-10 max-md:p-[18px]">
-        {page === 'settings' ? (
+        {page === 'overview' ? (
+          <OverviewPage
+            cases={cases}
+            onOpen={openCase}
+            onNewCase={openForm}
+            onOpenRegistry={() => setPage('registry')}
+          />
+        ) : page === 'settings' ? (
           <SettingsPage onToast={showToast} />
         ) : (
           <>

@@ -21,6 +21,8 @@
   --color-gold: #f5b82e;
   --color-gold-ink: #b7800a;
   --color-gold-soft: #fff5dc;
+  /* Gold darkened for chart marks on white (badge gold is too light to read). */
+  --color-amber: #e0a512;
   --color-danger: #e5484d;
   --color-danger-soft: #fdecec;
   --color-success: #1f9d6b;

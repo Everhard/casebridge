@@ -1,5 +1,6 @@
 import { currentLanguage, LOCALE } from '../i18n'
 import type { CaseStatus } from '../types'
+import { freshnessOf } from './overview'
 
 /** Badge colours per status; labels come from the `status.*` translations. */
 export const STATUS_CLASS: Record<CaseStatus, string> = {
@@ -20,8 +21,6 @@ const GRADIENTS = [
   'bg-linear-135 from-[#db2777] to-[#f472b6]',
   'bg-linear-135 from-[#475569] to-[#94a3b8]'
 ]
-
-const DAY_MS = 86_400_000
 
 /** ISO date (YYYY-MM-DD) → numeric date in the interface language (10.03.2022 / 10/03/2022). */
 export function formatDate(iso: string): string {
@@ -61,16 +60,9 @@ export function avatarGradient(code: string): string {
   return GRADIENTS[hash % GRADIENTS.length]
 }
 
-export function daysSince(iso: string, now = new Date()): number {
-  return Math.floor((now.getTime() - new Date(iso).getTime()) / DAY_MS)
-}
-
 /** Клас індикатора свіжості даних: зелений < 30 днів, жовтий < 120, інакше червоний. */
 export function freshnessClass(iso: string): string {
-  const d = daysSince(iso)
-  if (d < 30) return 'bg-success'
-  if (d < 120) return 'bg-gold'
-  return 'bg-danger'
+  return { fresh: 'bg-success', aging: 'bg-gold', stale: 'bg-danger' }[freshnessOf(iso, new Date())]
 }
 
 export function todayIso(): string {

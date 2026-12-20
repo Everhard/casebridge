@@ -13,6 +13,6 @@ export type StatusFilter = CaseStatus | 'all'
 export type ViewMode = 'table' | 'grid'
 
 /** Pages reachable from the sidebar. */
-export type Page = 'registry' | 'settings'
+export type Page = 'overview' | 'registry' | 'settings'
 
 export type SortKey = 'ua' | 'code' | 'date' | 'place' | 'status' | 'upd'

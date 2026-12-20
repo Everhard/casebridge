@@ -18,6 +18,61 @@ const en = {
     reports: 'Reports',
     settings: 'Settings'
   },
+  overview: {
+    subtitle: 'Registry at a glance on {{date}}',
+    openRegistry: 'Open registry',
+    statuses: {
+      title: 'Case statuses',
+      total: 'cases in total',
+      held: 'Held in captivity',
+      missing: 'Missing',
+      check: 'Under review',
+      free: 'Released'
+    },
+    docs: {
+      title: 'Documents',
+      subtitle: 'Share of cases with the document on file',
+      extract: 'Coordination HQ extract',
+      consent: 'Data processing consent',
+      ofTotal: '{{count}} of {{total}}'
+    },
+    attention: {
+      title: 'Needs attention',
+      subtitle: 'Open cases with missing documents, under review or with outdated data',
+      none: 'All open cases are in order.',
+      more: 'And {{count}} more in the registry',
+      reasons: {
+        stale: 'Not updated for {{days}} d',
+        review: 'Under review',
+        noExtract: 'No HQ extract',
+        noConsent: 'No consent'
+      }
+    },
+    freshness: {
+      title: 'Data freshness',
+      subtitle: 'When the case data was last updated',
+      fresh: 'Up to 30 days',
+      aging: '30–120 days',
+      stale: 'Over 120 days'
+    },
+    years: {
+      title: 'Detentions by year',
+      withoutDate: 'Without a date: {{count}}',
+      empty: 'No detention dates yet'
+    },
+    places: {
+      title: 'Settlements',
+      empty: 'No settlements yet'
+    },
+    recent: {
+      title: 'Recently updated'
+    },
+    empty: {
+      title: 'Let’s get started',
+      text: 'This page will show the state of the registry: statuses, documents and how fresh the data is. Add the first case to begin.',
+      action: 'Add the first case'
+    }
+  },
   page: {
     title: 'Registry',
     subtitle: 'Unlawfully detained and missing persons',
