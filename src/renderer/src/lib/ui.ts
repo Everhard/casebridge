@@ -9,6 +9,9 @@ export const btn =
 export const btnPrimary =
   'inline-flex cursor-pointer items-center gap-2 rounded-control border border-accent bg-accent px-4 py-2.5 text-[13px] font-bold text-white shadow-[0_6px_16px_rgb(47_107_255/0.3)] transition hover:bg-accent-hover [&_svg]:size-4'
 
+export const btnDanger =
+  'inline-flex cursor-pointer items-center gap-2 rounded-control border border-danger bg-danger px-4 py-2.5 text-[13px] font-bold text-white transition hover:brightness-95 disabled:cursor-default disabled:opacity-60 [&_svg]:size-4'
+
 export const badge =
   "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold before:size-1.5 before:rounded-full before:bg-current before:content-['']"
 

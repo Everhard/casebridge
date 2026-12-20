@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CaseDrawer } from './components/CaseDrawer'
+import { CaseFormModal } from './components/CaseFormModal'
+import { ConfirmDialog } from './components/ConfirmDialog'
 import { CaseRegistry } from './components/CaseRegistry'
 import { IconDownload, IconPlus } from './components/Icons'
-import { NewCaseModal } from './components/NewCaseModal'
 import { SettingsPage } from './components/SettingsPage'
 import { Sidebar } from './components/Sidebar'
 import { StatsCards } from './components/StatsCards'
 import { btn, btnPrimary, cx } from './lib/ui'
 import type { Page, PersonCase } from './types'
 
-type Overlay = 'none' | 'drawer' | 'form'
+type Overlay = 'none' | 'drawer' | 'form' | 'confirmDelete'
 
 function App(): React.JSX.Element {
   const { t } = useTranslation()
@@ -18,6 +19,8 @@ function App(): React.JSX.Element {
   const [cases, setCases] = useState<PersonCase[]>([])
   const [overlay, setOverlay] = useState<Overlay>('none')
   const [openCode, setOpenCode] = useState<string | null>(null)
+  // Case open in the form, or null when the form creates a new case.
+  const [editing, setEditing] = useState<PersonCase | null>(null)
   // Новий ключ скидає стан форми після збереження.
   const [formKey, setFormKey] = useState(0)
   const [toast, setToast] = useState<string | null>(null)
@@ -29,7 +32,11 @@ function App(): React.JSX.Element {
     toastTimer.current = window.setTimeout(() => setToast(null), 2200)
   }, [])
 
-  const close = useCallback(() => setOverlay('none'), [])
+  // Closing the delete confirmation returns to the case card; anything else closes all.
+  const close = useCallback(
+    () => setOverlay((current) => (current === 'confirmDelete' ? 'drawer' : 'none')),
+    []
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -54,10 +61,64 @@ function App(): React.JSX.Element {
     setOverlay('drawer')
   }
 
-  const openForm = (): void => setOverlay('form')
+  const person = cases.find((p) => p.code === openCode) ?? null
+
+  const openForm = (): void => {
+    // A new case keeps its unsaved draft between openings; after an edit, start clean.
+    if (editing) {
+      setEditing(null)
+      setFormKey((k) => k + 1)
+    }
+    setOverlay('form')
+  }
+
+  const editCase = (): void => {
+    if (!person) return
+    setEditing(person)
+    setFormKey((k) => k + 1)
+    setOverlay('form')
+  }
+
+  const deleteCase = async (): Promise<void> => {
+    if (!person) return
+    const result = await window.api.cases.delete(person.code)
+    if (!result.ok) {
+      showToast(t('form.notFound'))
+      return
+    }
+    setCases((prev) => prev.filter((p) => p.code !== person.code))
+    setOpenCode(null)
+    setOverlay('none')
+    showToast(t('drawer.deleted'))
+  }
+
+  // Cancelling an edit returns to the case card.
+  const cancelForm = (): void => setOverlay(editing ? 'drawer' : 'none')
+
+  /** Saves changes to the case being edited and returns to its card. */
+  const saveChanges = async (original: PersonCase, changed: PersonCase): Promise<boolean> => {
+    const result = await window.api.cases.update(original.code, changed)
+    if (!result.ok) {
+      showToast(
+        result.error === 'duplicate'
+          ? t('form.errors.duplicate', { code: changed.code })
+          : result.error === 'notFound'
+            ? t('form.notFound')
+            : t('form.errors.saveFailed')
+      )
+      return false
+    }
+    setCases((prev) => prev.map((p) => (p.code === original.code ? result.case : p)))
+    setOpenCode(result.case.code)
+    setEditing(null)
+    setOverlay('drawer')
+    showToast(t('form.updated'))
+    return true
+  }
 
   /** Saves to the database; resolves to true when the form can be closed. */
   const saveCase = async (person: PersonCase): Promise<boolean> => {
+    if (editing) return saveChanges(editing, person)
     const result = await window.api.cases.create(person)
     if (!result.ok) {
       showToast(
@@ -73,8 +134,6 @@ function App(): React.JSX.Element {
     showToast(t('form.saved'))
     return true
   }
-
-  const person = cases.find((p) => p.code === openCode) ?? null
 
   return (
     <>
@@ -125,14 +184,30 @@ function App(): React.JSX.Element {
         )}
         onClick={close}
       />
-      <CaseDrawer person={person} open={overlay === 'drawer'} onClose={close} />
-      <NewCaseModal
+      <CaseDrawer
+        person={person}
+        open={overlay === 'drawer' || overlay === 'confirmDelete'}
+        onClose={() => setOverlay('none')}
+        onEdit={editCase}
+        onDelete={() => setOverlay('confirmDelete')}
+      />
+      <CaseFormModal
         key={formKey}
         open={overlay === 'form'}
-        existingCodes={cases.map((p) => p.code)}
-        onCancel={close}
+        initial={editing}
+        existingCodes={cases.map((p) => p.code).filter((code) => code !== editing?.code)}
+        onCancel={cancelForm}
         onSave={saveCase}
         onError={showToast}
+      />
+      <ConfirmDialog
+        open={overlay === 'confirmDelete'}
+        title={t('drawer.deleteTitle')}
+        text={t('drawer.deleteText', { name: person?.ua ?? '', code: person?.code ?? '' })}
+        confirmLabel={t('drawer.deleteConfirm')}
+        cancelLabel={t('form.cancel')}
+        onConfirm={deleteCase}
+        onCancel={close}
       />
 
       <div

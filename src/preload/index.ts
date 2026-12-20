@@ -9,7 +9,9 @@ const api: Api = {
   },
   cases: {
     list: () => ipcRenderer.invoke('cases:list'),
-    create: (person) => ipcRenderer.invoke('cases:create', person)
+    create: (person) => ipcRenderer.invoke('cases:create', person),
+    update: (code, person) => ipcRenderer.invoke('cases:update', code, person),
+    delete: (code) => ipcRenderer.invoke('cases:delete', code)
   },
   app: {
     relaunch: () => ipcRenderer.invoke('app:relaunch')

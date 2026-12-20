@@ -129,6 +129,13 @@ const en = {
     notes: 'Notes'
   },
   drawer: {
+    edit: 'Edit',
+    delete: 'Delete case',
+    deleteTitle: 'Delete this case?',
+    deleteText:
+      '“{{name}}” ({{code}}) will be removed from the registry permanently. This cannot be undone.',
+    deleteConfirm: 'Delete',
+    deleted: '✓ Case deleted',
     tabs: {
       card: 'Case card',
       docs: 'Documents',
@@ -156,6 +163,7 @@ const en = {
   },
   form: {
     title: 'New case',
+    editTitle: 'Edit case',
     subtitle: 'Fill in the details about the person. Required fields are marked with *',
     steps: {
       person: 'Person',
@@ -177,18 +185,22 @@ const en = {
       photoAction: 'choose a file · JPG, PNG up to 10 MB',
       docHint: 'PDF / scan',
       consentHint: 'Signed document',
-      action: 'upload'
+      action: 'upload',
+      onFile: 'Document on file'
     },
     cancel: 'Cancel',
     next: 'Next →',
     save: 'Save case',
+    saveChanges: 'Save changes',
     defaultCitizenship: 'Ukraine',
     errors: {
       required: 'Fill in the “{{field}}” field',
       duplicate: 'A case with code {{code}} already exists',
       saveFailed: 'Could not save the case. Check the entered data.'
     },
-    saved: '✓ Case saved'
+    saved: '✓ Case saved',
+    updated: '✓ Changes saved',
+    notFound: 'This case no longer exists. Reopen the registry.'
   },
   settings: {
     title: 'Settings',

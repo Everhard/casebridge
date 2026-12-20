@@ -131,6 +131,12 @@ const uk: Translation = {
     notes: 'Примітки'
   },
   drawer: {
+    edit: 'Редагувати',
+    delete: 'Видалити справу',
+    deleteTitle: 'Видалити справу?',
+    deleteText: '«{{name}}» ({{code}}) буде остаточно видалено з реєстру. Це не можна скасувати.',
+    deleteConfirm: 'Видалити',
+    deleted: '✓ Справу видалено',
     tabs: {
       card: 'Картка справи',
       docs: 'Документи',
@@ -158,6 +164,7 @@ const uk: Translation = {
   },
   form: {
     title: 'Нова справа',
+    editTitle: 'Редагування справи',
     subtitle: "Заповніть відомості про особу. Обов'язкові поля позначено *",
     steps: {
       person: 'Особа',
@@ -179,18 +186,22 @@ const uk: Translation = {
       photoAction: 'оберіть файл · JPG, PNG до 10 МБ',
       docHint: 'PDF / скан',
       consentHint: 'Підписаний документ',
-      action: 'завантажити'
+      action: 'завантажити',
+      onFile: 'Документ є'
     },
     cancel: 'Скасувати',
     next: 'Далі →',
     save: 'Зберегти справу',
+    saveChanges: 'Зберегти зміни',
     defaultCitizenship: 'Україна',
     errors: {
       required: 'Заповніть поле «{{field}}»',
       duplicate: 'Справа з кодом {{code}} вже існує',
       saveFailed: 'Не вдалося зберегти справу. Перевірте введені дані.'
     },
-    saved: '✓ Справу збережено'
+    saved: '✓ Справу збережено',
+    updated: '✓ Зміни збережено',
+    notFound: 'Цієї справи вже немає. Відкрийте реєстр заново.'
   },
   settings: {
     title: 'Налаштування',

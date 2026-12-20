@@ -53,12 +53,15 @@ function FileDrop({
   name,
   accept,
   hint,
-  action
+  action,
+  onFile
 }: {
   name: string
   accept: string
   hint: string
   action: string
+  /** Shown when the case already has this document and no new file is chosen. */
+  onFile?: string
 }): React.JSX.Element {
   const [fileName, setFileName] = useState('')
   return (
@@ -74,6 +77,10 @@ function FileDrop({
         <>
           ✓ <b>{fileName}</b>
         </>
+      ) : onFile ? (
+        <>
+          ✓ {onFile} · <b>{action}</b>
+        </>
       ) : (
         <>
           {hint} · <b>{action}</b>
@@ -88,21 +95,26 @@ function hasFile(data: FormData, name: string): boolean {
   return v instanceof File && v.size > 0
 }
 
-interface NewCaseModalProps {
+interface CaseFormModalProps {
   open: boolean
+  /** Case being edited, or null for a new case. */
+  initial: PersonCase | null
+  /** Codes of the other cases, to catch duplicates before saving. */
   existingCodes: string[]
   onCancel: () => void
   onSave: (person: PersonCase) => Promise<boolean>
   onError: (message: string) => void
 }
 
-export function NewCaseModal({
+/** Form for a new case or for editing an existing one. */
+export function CaseFormModal({
   open,
+  initial: v,
   existingCodes,
   onCancel,
   onSave,
   onError
-}: NewCaseModalProps): React.JSX.Element {
+}: CaseFormModalProps): React.JSX.Element {
   const { t } = useTranslation()
   const [step, setStep] = useState(0)
 
@@ -149,8 +161,9 @@ export function NewCaseModal({
       phone: str('phone'),
       freeDate: str('freeDate'),
       freeCirc: str('freeCirc'),
-      docKSh: hasFile(data, 'docKSh'),
-      docPD: hasFile(data, 'docPD'),
+      // Files are not stored yet: keep the mark unless a new file is chosen.
+      docKSh: hasFile(data, 'docKSh') || (v?.docKSh ?? false),
+      docPD: hasFile(data, 'docPD') || (v?.docPD ?? false),
       upd: str('upd') || todayIso(),
       notes: str('notes')
     })
@@ -174,7 +187,9 @@ export function NewCaseModal({
       >
         <div className="flex items-center border-b border-line px-[26px] py-[22px]">
           <div>
-            <h2 className="text-[19px] font-extrabold">{t('form.title')}</h2>
+            <h2 className="text-[19px] font-extrabold">
+              {v ? t('form.editTitle') : t('form.title')}
+            </h2>
             <p className="text-[12.5px] text-ink-3">{t('form.subtitle')}</p>
           </div>
           <button
@@ -209,46 +224,49 @@ export function NewCaseModal({
               <input
                 className={formControl}
                 name="code"
+                defaultValue={v?.code}
                 placeholder={t('form.placeholders.code')}
               />
             </In>
             <In label={`${t('fields.dob')} *`}>
-              <input className={formControl} name="dob" type="date" />
+              <input className={formControl} name="dob" defaultValue={v?.dob} type="date" />
             </In>
             <In label={`${t('fields.nameUa')} *`} full>
               <input
                 className={formControl}
                 name="ua"
+                defaultValue={v?.ua}
                 placeholder={t('form.placeholders.nameUa')}
               />
             </In>
             <In label={t('fields.nameRu')}>
-              <input className={formControl} name="ru" />
+              <input className={formControl} name="ru" defaultValue={v?.ru} />
             </In>
             <In label={t('fields.nameLat')}>
-              <input className={formControl} name="lat" />
+              <input className={formControl} name="lat" defaultValue={v?.lat} />
             </In>
             <In label={t('fields.sex')}>
-              <select className={formControl} name="sex">
+              <select className={formControl} name="sex" defaultValue={v?.sex}>
                 <option value="male">{t('sex.male')}</option>
                 <option value="female">{t('sex.female')}</option>
               </select>
             </In>
             <In label={t('fields.professionBefore')}>
-              <input className={formControl} name="profBefore" />
+              <input className={formControl} name="profBefore" defaultValue={v?.profBefore} />
             </In>
             <In label={t('fields.citizenship')}>
               <input
                 className={formControl}
                 name="cit"
+                defaultValue={v?.cit}
                 placeholder={t('form.placeholders.citizenship')}
               />
             </In>
             <In label={t('fields.citizenship2')}>
-              <input className={formControl} name="cit2" />
+              <input className={formControl} name="cit2" defaultValue={v?.cit2} />
             </In>
             <In label={t('fields.health')} full>
-              <textarea className={textArea} name="health" />
+              <textarea className={textArea} name="health" defaultValue={v?.health} />
             </In>
             <In label={t('fields.photo')} full>
               <FileDrop
@@ -262,28 +280,28 @@ export function NewCaseModal({
 
           <div className={stepPanel(step, 1)}>
             <In label={t('fields.detentionDate')}>
-              <input className={formControl} name="date" type="date" />
+              <input className={formControl} name="date" defaultValue={v?.date} type="date" />
             </In>
             <In label={t('fields.place')}>
-              <input className={formControl} name="place" />
+              <input className={formControl} name="place" defaultValue={v?.place} />
             </In>
             <In label={t('fields.circumstances')} full>
-              <textarea className={textArea} name="circ" />
+              <textarea className={textArea} name="circ" defaultValue={v?.circ} />
             </In>
           </div>
 
           <div className={stepPanel(step, 2)}>
             <In label={t('fields.location')} full>
-              <input className={formControl} name="loc" />
+              <input className={formControl} name="loc" defaultValue={v?.loc} />
             </In>
             <In label={t('fields.asOf')}>
-              <input className={formControl} name="locAsOf" type="date" />
+              <input className={formControl} name="locAsOf" defaultValue={v?.locAsOf} type="date" />
             </In>
             <In label={t('fields.source')}>
-              <input className={formControl} name="locSrc" />
+              <input className={formControl} name="locSrc" defaultValue={v?.locSrc} />
             </In>
             <In label={t('fields.status')}>
-              <select className={formControl} name="status">
+              <select className={formControl} name="status" defaultValue={v?.status}>
                 {STATUSES.map((value) => (
                   <option key={value} value={value}>
                     {value === 'missing' ? t('statusLong.missing') : t(`status.${value}`)}
@@ -292,26 +310,31 @@ export function NewCaseModal({
               </select>
             </In>
             <In label={t('fields.crim')}>
-              <select className={formControl} name="crim">
+              <select className={formControl} name="crim" defaultValue={v?.crim}>
                 <option value="yes">{t('crim.yes')}</option>
                 <option value="no">{t('crim.no')}</option>
                 <option value="unknown">{t('crim.unknown')}</option>
               </select>
             </In>
             <In label={t('fields.court')} full>
-              <textarea className={textArea} name="court" />
+              <textarea className={textArea} name="court" defaultValue={v?.court} />
             </In>
             <In label={t('fields.org')} full>
-              <textarea className={textArea} name="org" placeholder={t('form.placeholders.org')} />
+              <textarea
+                className={textArea}
+                name="org"
+                defaultValue={v?.org}
+                placeholder={t('form.placeholders.org')}
+              />
             </In>
           </div>
 
           <div className={stepPanel(step, 3)}>
             <In label={t('fields.contactFullName')} full>
-              <input className={formControl} name="contact" />
+              <input className={formControl} name="contact" defaultValue={v?.contact} />
             </In>
             <In label={t('fields.relation')}>
-              <select className={formControl} name="rel">
+              <select className={formControl} name="rel" defaultValue={v?.rel}>
                 {RELATIONS.map((r) => (
                   <option key={r} value={r}>
                     {t(`relation.${r}`)}
@@ -323,6 +346,7 @@ export function NewCaseModal({
               <input
                 className={formControl}
                 name="phone"
+                defaultValue={v?.phone}
                 type="tel"
                 placeholder={t('form.placeholders.phone')}
               />
@@ -331,13 +355,18 @@ export function NewCaseModal({
 
           <div className={stepPanel(step, 4)}>
             <In label={t('fields.releaseDate')}>
-              <input className={formControl} name="freeDate" type="date" />
+              <input
+                className={formControl}
+                name="freeDate"
+                defaultValue={v?.freeDate}
+                type="date"
+              />
             </In>
             <In label={t('fields.updated')}>
               <input className={formControl} name="upd" type="date" defaultValue={todayIso()} />
             </In>
             <In label={t('fields.releaseCircumstances')} full>
-              <textarea className={textArea} name="freeCirc" />
+              <textarea className={textArea} name="freeCirc" defaultValue={v?.freeCirc} />
             </In>
           </div>
 
@@ -345,6 +374,7 @@ export function NewCaseModal({
             <In label={t('fields.docKSh')} full>
               <FileDrop
                 name="docKSh"
+                onFile={v?.docKSh ? t('form.upload.onFile') : undefined}
                 accept="application/pdf,image/*"
                 hint={t('form.upload.docHint')}
                 action={t('form.upload.action')}
@@ -353,13 +383,14 @@ export function NewCaseModal({
             <In label={t('fields.docPD')} full>
               <FileDrop
                 name="docPD"
+                onFile={v?.docPD ? t('form.upload.onFile') : undefined}
                 accept="application/pdf,image/*"
                 hint={t('form.upload.consentHint')}
                 action={t('form.upload.action')}
               />
             </In>
             <In label={t('fields.notes')} full>
-              <textarea className={textArea} name="notes" />
+              <textarea className={textArea} name="notes" defaultValue={v?.notes} />
             </In>
           </div>
         </div>
@@ -374,7 +405,7 @@ export function NewCaseModal({
             </button>
           )}
           <button type="submit" className={btnPrimary}>
-            {t('form.save')}
+            {v ? t('form.saveChanges') : t('form.save')}
           </button>
         </div>
       </form>

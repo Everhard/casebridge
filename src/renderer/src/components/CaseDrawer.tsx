@@ -4,6 +4,7 @@ import { ageFrom, formatDate } from '../lib/format'
 import { badge, closeBtn, cx, panel } from '../lib/ui'
 import type { PersonCase } from '../types'
 import { Avatar } from './common'
+import { IconEdit, IconTrash } from './Icons'
 
 type Tab = 'card' | 'docs' | 'history'
 
@@ -203,9 +204,17 @@ interface CaseDrawerProps {
   person: PersonCase | null
   open: boolean
   onClose: () => void
+  onEdit: () => void
+  onDelete: () => void
 }
 
-export function CaseDrawer({ person, open, onClose }: CaseDrawerProps): React.JSX.Element {
+export function CaseDrawer({
+  person,
+  open,
+  onClose,
+  onEdit,
+  onDelete
+}: CaseDrawerProps): React.JSX.Element {
   const { t } = useTranslation()
   const [tab, setTab] = useState<Tab>('card')
   const [shownCode, setShownCode] = useState(person?.code)
@@ -229,15 +238,37 @@ export function CaseDrawer({ person, open, onClose }: CaseDrawerProps): React.JS
       {person && (
         <>
           <div className="relative bg-linear-135 from-side to-[#1b2f5a] px-7 py-6 text-white">
-            <button
-              type="button"
-              className={cx(closeBtn, 'absolute top-[18px] right-[18px] bg-white/10 text-white')}
-              onClick={onClose}
-              aria-label={t('common.close')}
-            >
-              ×
-            </button>
-            <div className="flex items-center gap-[18px]">
+            <div className="absolute top-[18px] right-[18px] flex gap-2">
+              <button
+                type="button"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-control border-0 bg-white/10 px-3.5 text-[13px] font-bold text-white transition hover:bg-white/20 [&_svg]:size-4"
+                onClick={onEdit}
+              >
+                <IconEdit />
+                {t('drawer.edit')}
+              </button>
+              <button
+                type="button"
+                className={cx(
+                  closeBtn,
+                  'bg-white/10 text-white transition hover:bg-danger [&_svg]:size-4'
+                )}
+                onClick={onDelete}
+                title={t('drawer.delete')}
+                aria-label={t('drawer.delete')}
+              >
+                <IconTrash />
+              </button>
+              <button
+                type="button"
+                className={cx(closeBtn, 'bg-white/10 text-white')}
+                onClick={onClose}
+                aria-label={t('common.close')}
+              >
+                ×
+              </button>
+            </div>
+            <div className="flex items-center gap-[18px] pr-[210px]">
               <Avatar
                 code={person.code}
                 name={person.ua}

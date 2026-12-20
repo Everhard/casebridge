@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { PersonCase } from '../src/shared/cases'
 import { openDatabase } from '../src/main/db'
-import { createCase, listCases, validateCase } from '../src/main/db/cases'
+import { createCase, deleteCase, listCases, updateCase, validateCase } from '../src/main/db/cases'
 
 const sample: PersonCase = {
   code: 'T-0001',
@@ -69,5 +69,47 @@ describe('cases', () => {
       ok: true,
       value: { ua: 'Тест' }
     })
+  })
+
+  it('updates a case, including its code', () => {
+    const { db } = openDatabase(':memory:')
+    createCase(db, sample)
+    const changed = { ...sample, code: 'T-0002', place: 'Київ', docKSh: true }
+    expect(updateCase(db, 'T-0001', changed)).toEqual({ ok: true, case: changed })
+    expect(listCases(db)).toEqual([changed])
+    db.close()
+  })
+
+  it("refuses to update into another case's code or a missing case", () => {
+    const { db } = openDatabase(':memory:')
+    createCase(db, sample)
+    createCase(db, { ...sample, code: 'T-0002' })
+    expect(updateCase(db, 'T-0001', { ...sample, code: 'T-0002' })).toEqual({
+      ok: false,
+      error: 'duplicate'
+    })
+    expect(updateCase(db, 'T-9999', sample)).toEqual({ ok: false, error: 'notFound' })
+    expect(updateCase(db, 'T-0001', { ...sample, ua: '' })).toEqual({
+      ok: false,
+      error: 'invalid',
+      field: 'ua'
+    })
+    expect(
+      listCases(db)
+        .map((p) => p.code)
+        .sort()
+    ).toEqual(['T-0001', 'T-0002'])
+    db.close()
+  })
+
+  it('deletes a case by code', () => {
+    const { db } = openDatabase(':memory:')
+    createCase(db, sample)
+    createCase(db, { ...sample, code: 'T-0002' })
+    expect(deleteCase(db, 'T-0001')).toEqual({ ok: true })
+    expect(listCases(db).map((p) => p.code)).toEqual(['T-0002'])
+    expect(deleteCase(db, 'T-0001')).toEqual({ ok: false, error: 'notFound' })
+    expect(deleteCase(db, 42)).toEqual({ ok: false, error: 'notFound' })
+    db.close()
   })
 })

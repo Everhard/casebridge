@@ -6,7 +6,9 @@ import {
   REQUIRED_CASE_FIELDS,
   SEXES,
   type CreateCaseResult,
-  type PersonCase
+  type DeleteCaseResult,
+  type PersonCase,
+  type UpdateCaseResult
 } from '../../shared/cases'
 
 /** PersonCase field → column. Booleans are stored as 0/1. */
@@ -121,4 +123,37 @@ export function createCase(db: DatabaseSync, input: unknown): CreateCaseResult {
   ).run(...values)
 
   return { ok: true, case: person }
+}
+
+/** Replaces the case stored under `code`; the code itself may change. */
+export function updateCase(db: DatabaseSync, code: unknown, input: unknown): UpdateCaseResult {
+  if (typeof code !== 'string') return { ok: false, error: 'notFound' }
+  const checked = validateCase(input)
+  if (!checked.ok) return { ok: false, error: 'invalid', field: checked.field }
+  const person = checked.value
+
+  const current = db.prepare('SELECT id FROM cases WHERE code = ?').get(code) as
+    { id: number } | undefined
+  if (!current) return { ok: false, error: 'notFound' }
+
+  const taken = db
+    .prepare('SELECT 1 FROM cases WHERE code = ? AND id <> ?')
+    .get(person.code, current.id)
+  if (taken) return { ok: false, error: 'duplicate' }
+
+  const assignments = FIELDS.map((f) => `${COLUMNS[f]} = ?`).join(', ')
+  const values = FIELDS.map((f) => {
+    const v = person[f]
+    return typeof v === 'boolean' ? (v ? 1 : 0) : v
+  })
+  db.prepare(`UPDATE cases SET ${assignments} WHERE id = ?`).run(...values, current.id)
+
+  return { ok: true, case: person }
+}
+
+/** Permanently removes the case with this code. */
+export function deleteCase(db: DatabaseSync, code: unknown): DeleteCaseResult {
+  if (typeof code !== 'string') return { ok: false, error: 'notFound' }
+  const { changes } = db.prepare('DELETE FROM cases WHERE code = ?').run(code)
+  return changes > 0 ? { ok: true } : { ok: false, error: 'notFound' }
 }

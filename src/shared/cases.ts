@@ -71,3 +71,8 @@ export type CreateCaseResult =
   | { ok: true; case: PersonCase }
   | { ok: false; error: 'duplicate' }
   | { ok: false; error: 'invalid'; field: string }
+
+/** `notFound`: no case has the original code (e.g. it was changed elsewhere). */
+export type UpdateCaseResult = CreateCaseResult | { ok: false; error: 'notFound' }
+
+export type DeleteCaseResult = { ok: true } | { ok: false; error: 'notFound' }

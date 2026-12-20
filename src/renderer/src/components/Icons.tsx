@@ -99,6 +99,18 @@ export const IconSettings = (p: IconProps): React.JSX.Element => (
   </Icon>
 )
 
+export const IconEdit = (p: IconProps): React.JSX.Element => (
+  <Icon {...p}>
+    <path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />
+  </Icon>
+)
+
+export const IconTrash = (p: IconProps): React.JSX.Element => (
+  <Icon {...p}>
+    <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6" />
+  </Icon>
+)
+
 export const IconDownload = (p: IconProps): React.JSX.Element => (
   <Icon {...p}>
     <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
