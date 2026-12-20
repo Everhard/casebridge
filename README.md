@@ -113,8 +113,9 @@ All cases are kept in one file, `casebridge.db`:
 | macOS   | `~/Library/Application Support/CaseBridge/` |
 | Linux   | `~/.config/CaseBridge/`                     |
 
-Before an update changes the format of this file, CaseBridge saves a backup copy next to
-it (`casebridge.backup-….db`). To move the registry to another computer, copy
+Before an update changes the format of this file, CaseBridge saves a backup copy in the
+`backups` folder next to it (`backups/casebridge.backup-….db`, the 5 newest are kept). To
+open the folder, press **Open folder** in **Settings**. To move the registry to another computer, copy
 `casebridge.db` into the same folder there while CaseBridge is closed.
 
 Deleting a case cannot be undone, so back up this file from time to time.

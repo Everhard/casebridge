@@ -1,9 +1,15 @@
-import { existsSync, readdirSync, readFileSync, statSync, utimesSync, writeFileSync } from 'fs'
-import { join } from 'path'
+import { mkdirSync, readdirSync, readFileSync, statSync, utimesSync, writeFileSync } from 'fs'
+import { dirname, join } from 'path'
 import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DatabaseTooNewError, MigrationError, openDatabase } from '../src/main/db'
-import { getSchemaVersion, migrate, pruneBackups } from '../src/main/db/migrate'
+import {
+  backupDir,
+  getSchemaVersion,
+  migrate,
+  moveOldBackups,
+  pruneBackups
+} from '../src/main/db/migrate'
 import { loadMigrations, validateMigrations, type Migration } from '../src/main/db/migrations'
 import { listCases } from '../src/main/db/cases'
 import { listPlaces } from '../src/main/db/places'
@@ -93,6 +99,9 @@ describe('upgrading released databases', () => {
 
       if (fromVersion < LATEST) {
         expect(result.backupPath).not.toBeNull()
+        expect(dirname(result.backupPath!)).toBe(join(dir, 'backups'))
+        // The data folder holds only the database and the backups folder.
+        expect(readdirSync(dir).sort()).toEqual(['backups', 'casebridge.db'])
         const backup = new DatabaseSync(result.backupPath!, { readOnly: true })
         expect(getSchemaVersion(backup)).toBe(fromVersion)
         expect(backup.prepare('SELECT * FROM settings ORDER BY key').all()).toEqual(settingsBefore)
@@ -212,18 +221,35 @@ describe('safety', () => {
 
   it('keeps only the newest backups', () => {
     const file = join(dir, 'casebridge.db')
+    const backups = backupDir(file)
+    mkdirSync(backups)
     writeFileSync(file, '')
     for (let i = 1; i <= 7; i++) {
-      const backup = join(dir, `casebridge.backup-v${i}-2026-01-0${i}T00-00-00-000Z.db`)
+      const backup = join(backups, `casebridge.backup-v${i}-2026-01-0${i}T00-00-00-000Z.db`)
       writeFileSync(backup, '')
       utimesSync(backup, i * 1000, i * 1000)
     }
-    writeFileSync(join(dir, 'unrelated.db'), '')
+    writeFileSync(join(backups, 'unrelated.db'), '')
     pruneBackups(file, 5)
-    const left = readdirSync(dir).sort()
+    const left = readdirSync(backups).sort()
     expect(left.filter((f) => f.includes('backup'))).toHaveLength(5)
     expect(left).toContain('unrelated.db')
-    expect(existsSync(join(dir, 'casebridge.backup-v1-2026-01-01T00-00-00-000Z.db'))).toBe(false)
+    expect(left).not.toContain('casebridge.backup-v1-2026-01-01T00-00-00-000Z.db')
     expect(statSync(file).isFile()).toBe(true)
+  })
+
+  it('moves backups kept next to the database into the backups folder', () => {
+    const file = join(dir, 'casebridge.db')
+    const old = 'casebridge.backup-v2-2026-12-20T13-59-16-447Z.db'
+    writeFileSync(join(dir, old), 'old backup')
+    writeFileSync(join(dir, 'notes.txt'), '')
+    openDatabase(file).db.close()
+    expect(readdirSync(dir).sort()).toEqual(['backups', 'casebridge.db', 'notes.txt'])
+    expect(readFileSync(join(backupDir(file), old), 'utf8')).toBe('old backup')
+    // Nothing to move: no empty backups folder appears.
+    const clean = join(dir, 'clean')
+    mkdirSync(clean)
+    moveOldBackups(join(clean, 'casebridge.db'))
+    expect(readdirSync(clean)).toEqual([])
   })
 })

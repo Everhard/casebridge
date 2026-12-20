@@ -1,7 +1,7 @@
 import { mkdirSync } from 'fs'
 import { dirname } from 'path'
 import { DatabaseSync } from 'node:sqlite'
-import { migrate, type MigrateResult } from './migrate'
+import { migrate, moveOldBackups, type MigrateResult } from './migrate'
 import { loadMigrations, type Migration } from './migrations'
 
 export { DatabaseTooNewError, MigrationError } from './migrate'
@@ -17,7 +17,10 @@ export function openDatabase(
   migrations: Migration[] = loadMigrations()
 ): { db: DatabaseSync; migration: MigrateResult } {
   const inMemory = file === ':memory:'
-  if (!inMemory) mkdirSync(dirname(file), { recursive: true })
+  if (!inMemory) {
+    mkdirSync(dirname(file), { recursive: true })
+    moveOldBackups(file)
+  }
   const database = new DatabaseSync(file)
   try {
     database.exec('PRAGMA foreign_keys = ON')

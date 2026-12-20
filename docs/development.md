@@ -50,15 +50,16 @@ directory:
 - macOS: `~/Library/Application Support/CaseBridge/`
 
 In development mode (`npm run dev`) the project's `data/casebridge.db` is used instead.
-Backups are written next to the database. The schema is updated automatically when
+Backups are written to the `backups` folder next to the database; backups left next to
+the database by version 0.3.0 and earlier are moved there at start. The schema is updated automatically when
 a new version starts:
 
 1. The application compares the schema version in the file (`PRAGMA user_version`) with
    the number of migrations.
 2. If the database is newer than the application knows about, it refuses to start and asks
    the user to update.
-3. Before migrating, a backup `casebridge.backup-v<N>-<time>.db` is created next to the
-   database (the 5 most recent are kept).
+3. Before migrating, a backup `backups/casebridge.backup-v<N>-<time>.db` is created next to
+   the database (the 5 most recent are kept).
 4. Each migration runs in its own transaction; on failure the database stays at the
    previous version and the user is shown the path to the backup.
 

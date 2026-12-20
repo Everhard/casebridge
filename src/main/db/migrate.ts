@@ -1,4 +1,4 @@
-import { readdirSync, rmSync, statSync } from 'fs'
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'fs'
 import { basename, dirname, extname, join } from 'path'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Migration } from './migrations'
@@ -33,7 +33,7 @@ export class MigrationError extends Error {
 
 export interface MigrateOptions {
   migrations: Migration[]
-  /** Database file path; used to place backups next to it. Null disables backups. */
+  /** Database file path; backups go to `backups/` next to it. Null disables backups. */
   file: string | null
   /** How many backups to keep. */
   keepBackups?: number
@@ -51,26 +51,51 @@ export function getSchemaVersion(db: DatabaseSync): number {
   return row.user_version
 }
 
+/** Folder for backups: `backups/` next to the database, so its folder stays tidy. */
+export function backupDir(file: string): string {
+  return join(dirname(file), 'backups')
+}
+
 function backupPrefix(file: string): string {
   return `${basename(file, extname(file))}.backup-v`
 }
 
-/** Copies the database to `<name>.backup-v<version>-<timestamp>.db` next to it. */
+/** Names of this database's backups in `dir`. */
+function backupNames(file: string, dir: string): string[] {
+  if (!existsSync(dir)) return []
+  const prefix = backupPrefix(file)
+  return readdirSync(dir).filter(
+    (name) => name.startsWith(prefix) && /^v\d+-[\dTZ-]+\.db$/.test(name.slice(prefix.length - 1))
+  )
+}
+
+/** Copies the database to `backups/<name>.backup-v<version>-<timestamp>.db`. */
 export function backupDatabase(db: DatabaseSync, file: string, version: number, now: Date): string {
   const stamp = now.toISOString().replace(/[:.]/g, '-')
-  const path = join(dirname(file), `${backupPrefix(file)}${version}-${stamp}.db`)
+  mkdirSync(backupDir(file), { recursive: true })
+  const path = join(backupDir(file), `${backupPrefix(file)}${version}-${stamp}.db`)
   db.prepare('VACUUM INTO ?').run(path)
   return path
 }
 
+/**
+ * Moves backups made by version 0.3.0 and earlier, which were kept next to the database,
+ * into `backups/`.
+ */
+export function moveOldBackups(file: string): void {
+  const names = backupNames(file, dirname(file))
+  if (names.length === 0) return
+  mkdirSync(backupDir(file), { recursive: true })
+  for (const name of names) {
+    const target = join(backupDir(file), name)
+    if (!existsSync(target)) renameSync(join(dirname(file), name), target)
+  }
+}
+
 /** Deletes all but the newest `keep` backups of this database. */
 export function pruneBackups(file: string, keep: number): void {
-  const dir = dirname(file)
-  const prefix = backupPrefix(file)
-  const backups = readdirSync(dir)
-    .filter(
-      (name) => name.startsWith(prefix) && /^v\d+-[\dTZ-]+\.db$/.test(name.slice(prefix.length - 1))
-    )
+  const dir = backupDir(file)
+  const backups = backupNames(file, dir)
     .map((name) => ({ path: join(dir, name), mtime: statSync(join(dir, name)).mtimeMs }))
     .sort((a, b) => b.mtime - a.mtime)
   for (const old of backups.slice(keep)) rmSync(old.path, { force: true })
