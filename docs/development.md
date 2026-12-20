@@ -90,6 +90,9 @@ To publish a version:
    commit and tag.
 2. `git push --follow-tags`: the **Release** workflow ([`.github/workflows/release.yml`](../.github/workflows/release.yml))
    builds Windows and Linux packages and uploads them to a draft GitHub release.
+   The workflow first creates one draft release for the tag, then all builds upload to it.
+   If the tag has to be pushed again, delete its draft on GitHub first: the workflow stops
+   when a release with this tag already exists.
 3. On GitHub, open the draft release, fill in **What's new** and press **Publish**.
    Only published releases are offered to users. The title and the download table
    (from [`.github/release-notes.md`](../.github/release-notes.md)) are added by the workflow.

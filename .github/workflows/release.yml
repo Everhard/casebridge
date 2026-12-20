@@ -8,7 +8,33 @@ permissions:
   contents: write
 
 jobs:
+  # One draft for all builds. Without it the three builds race to create the release and
+  # may make several drafts with the same tag, splitting the files between them.
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create the draft release
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\") | .draft")
+          if echo "$existing" | grep -qx false; then
+            echo "::error::$GITHUB_REF_NAME is already published. Release a new version instead."
+            exit 1
+          elif [ -n "$existing" ]; then
+            echo "::error::Drafts for $GITHUB_REF_NAME already exist. Delete them and push the tag again."
+            exit 1
+          fi
+          sed "s/{{version}}/$version/g" .github/release-notes.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft \
+            --verify-tag --title "CaseBridge $version" --notes-file "$RUNNER_TEMP/notes.md"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   release:
+    needs: draft
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
